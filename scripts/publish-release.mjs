@@ -17,6 +17,7 @@ function parseArgs(argv) {
     notesFile: "",
     dryRun: false,
     skipPush: false,
+    forceUpload: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -32,6 +33,8 @@ function parseArgs(argv) {
       opts.dryRun = true;
     } else if (arg === "--skip-push") {
       opts.skipPush = true;
+    } else if (arg === "--force-upload") {
+      opts.forceUpload = true;
     } else {
       throw new Error(`未知参数: ${arg}`);
     }
@@ -500,7 +503,8 @@ async function main() {
       ghRelease,
       setupName,
       setupPath,
-      "application/vnd.microsoft.portable-executable"
+      "application/vnd.microsoft.portable-executable",
+      !opts.forceUpload
     );
     ghPortableUrl = uploadGitHubAsset(
       env.GITHUB_REPO,
@@ -508,7 +512,8 @@ async function main() {
       ghRelease,
       portableName,
       portablePath,
-      "application/zip"
+      "application/zip",
+      !opts.forceUpload
     );
 
     console.log("==> 2/5 上传 GitCode Release...");
