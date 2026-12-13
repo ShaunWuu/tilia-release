@@ -1,0 +1,45 @@
+[
+  {
+    "version": "0.1.180",
+    "pub_date": "2026-12-13T14:39:39Z",
+    "notes": "新增国内外双源自动更新与安全校验；优化官网下载体验。",
+    "platforms": {
+      "windows-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.180-windows-x64-setup.exe",
+          "size": 24681991,
+          "sha256": "cb4a1ec6a418449294d682d07ef4cb9ee77e7fd84fb361148ab16f4d0939b96c",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.180/Tilia-v0.1.180-windows-x64-setup.exe"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.180/Tilia-v0.1.180-windows-x64-setup.exe"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.180-windows-x64-portable.zip",
+          "size": 26780910,
+          "sha256": "eb31443917da0afca9c13c15c0d1ffbd376c1f9f79c5727a861216af0aa376da",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.180/Tilia-v0.1.180-windows-x64-portable.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.180/Tilia-v0.1.180-windows-x64-portable.zip"
+            }
+          ]
+        }
+      }
+    }
+  }
+]
