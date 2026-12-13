@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+keys/
+*.pem
+*.key
+tmp/
+node_modules/
+.DS_Store
+Thumbs.db
