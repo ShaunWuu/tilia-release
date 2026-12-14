@@ -696,11 +696,13 @@ function syncManifests(env, tag, ghReleaseIn, latestPath, releasesPath) {
 
   // 2) GitHub：尽力而为，网络抖动不影响国内主链路
   try {
-    execFileSync(
-      "git",
-      ["-C", RELEASE_ROOT, "-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=40", "push", "origin", "main"],
-      { stdio: "inherit", timeout: 180000 }
-    );
+    const ghGitArgs = ["-C", RELEASE_ROOT, "-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=40", "-c", "http.version=HTTP/1.1"];
+    const proxyUrl = resolveProxyUrl();
+    if (proxyUrl) {
+      ghGitArgs.push("-c", `http.proxy=${proxyUrl}`, "-c", `https.proxy=${proxyUrl}`);
+    }
+    ghGitArgs.push("push", "origin", "main");
+    execFileSync("git", ghGitArgs, { stdio: "inherit", timeout: 180000 });
     const ghRelease =
       ghReleaseIn ||
       ensureGitHubRelease(env.GITHUB_REPO, env.GITHUB_TOKEN, tag, manifest.version, manifest.notes);

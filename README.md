@@ -27,3 +27,29 @@ GITCODE_TOKEN=...
 ```bash
 node scripts/publish-release.mjs --version 0.1.180 --dist ../downmark/dist --notes "更新说明"
 ```
+
+常用参数：
+
+- `--force-upload`：即使 GitHub 上已有同尺寸附件也强制重传（安装包被重新构建时使用）
+- `--sync-only`：不重传安装包、不重新签发，只把现有 `latest.json` / `releases.json` 同步到仓库与滚动 Release（发布时 GitHub 网络不稳、事后补齐时使用）
+- `--dry-run`：只生成并自验签名，不上传、不推送
+
+同步顺序为 GitCode 优先（国内主源，必须成功），GitHub 尽力而为（失败只告警，退出码为 2）。
+
+## 官网服务器自动同步
+
+`xingzhi` 上的 `tilia-release-sync.timer` 每 5 分钟运行一次 `/opt/ops/sync-tilia-release.py`：
+
+1. 依次从 GitCode、jsDelivr、GitHub Raw 拉取 `latest.json`，用内置公钥验证 Ed25519 签名，验签失败的一律丢弃；
+2. 取已验签的最新版本，仅当版本不低于线上现有版本时，原子替换 `/var/www/tilia-website/release/latest.json`；
+3. 拉取 `releases.json`，其首条记录必须与已验签清单一致后，才原子替换线上文件。
+
+所以发版后无需手动操作官网，最迟 5 分钟内 `https://tilia.shaunwu.cn/release/latest.json` 就会更新。立即触发：
+
+```bash
+sudo systemctl start tilia-release-sync.service
+sudo journalctl -u tilia-release-sync.service -n 20 --no-pager
+```
+
+脚本支持 `--dry-run`，只校验不写入。
+
