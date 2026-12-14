@@ -18,6 +18,7 @@ function parseArgs(argv) {
     dryRun: false,
     skipPush: false,
     forceUpload: false,
+    syncOnly: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -35,6 +36,8 @@ function parseArgs(argv) {
       opts.skipPush = true;
     } else if (arg === "--force-upload") {
       opts.forceUpload = true;
+    } else if (arg === "--sync-only") {
+      opts.syncOnly = true;
     } else {
       throw new Error(`未知参数: ${arg}`);
     }
@@ -480,6 +483,18 @@ function updateReleasesHistory(releasesPath, entry) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const env = loadEnvFile(path.join(RELEASE_ROOT, ".env.release"));
+
+  if (opts.syncOnly) {
+    // 仅同步已签发的清单：不重传安装包，不重新签发
+    syncManifests(
+      env,
+      `v${opts.version}`,
+      null,
+      path.join(RELEASE_ROOT, "latest.json"),
+      path.join(RELEASE_ROOT, "releases.json")
+    );
+    return;
+  }
   const privPem = fs.readFileSync(path.join(RELEASE_ROOT, "keys", "ed25519-private.pem"), "utf8");
   const pubMeta = JSON.parse(fs.readFileSync(path.join(RELEASE_ROOT, "public-key.json"), "utf8"));
 
@@ -619,78 +634,95 @@ async function main() {
   console.log("==> 4/5 已生成并签发 latest.json 与 releases.json（含自验通过）");
 
   if (!opts.dryRun && !opts.skipPush) {
-    console.log("==> 5/5 同步仓库与清单附件...");
+    syncManifests(env, tag, ghRelease, latestPath, releasesPath);
+  }
+}
+
+/**
+ * 同步仓库与清单附件。顺序：GitCode（国内主源，必须成功）优先，GitHub 尽力而为（失败仅告警）。
+ */
+function syncManifests(env, tag, ghReleaseIn, latestPath, releasesPath) {
+  console.log("==> 5/5 同步仓库与清单附件（GitCode 优先）...");
+  const manifest = JSON.parse(fs.readFileSync(latestPath, "utf8"));
+  const warnings = [];
+
+  execFileSync(
+    "git",
+    ["-C", RELEASE_ROOT, "add", "latest.json", "releases.json", "public/latest.json", "public/releases.json", "scripts/publish-release.mjs", "README.md"],
+    { stdio: "inherit" }
+  );
+  const statusOut = execFileSync("git", ["-C", RELEASE_ROOT, "status", "--porcelain", "--untracked-files=no"], {
+    encoding: "utf8",
+  }).trim();
+  if (statusOut) {
+    execFileSync("git", ["-C", RELEASE_ROOT, "commit", "-m", `chore(release): publish ${tag}`], {
+      stdio: "inherit",
+    });
+  }
+
+  // 1) GitCode：直连推送 + 滚动 latest Release 附件（国内客户端与官网服务器的主源）
+  execFileSync("git", ["-C", RELEASE_ROOT, "-c", "http.proxy=", "push", "gitcode", "main"], {
+    stdio: "inherit",
+    timeout: 180000,
+  });
+  const gcLatestRel = ensureGitCodeRelease(
+    env.GITCODE_REPO,
+    env.GITCODE_TOKEN,
+    "latest",
+    "Latest Manifest",
+    `Latest manifest pointer (${tag})`,
+    true
+  );
+  const gcLatestUrl = uploadGitCodeAsset(
+    env.GITCODE_REPO,
+    env.GITCODE_TOKEN,
+    "latest",
+    gcLatestRel,
+    "latest.json",
+    latestPath
+  );
+  const gcReleasesUrl = uploadGitCodeAsset(
+    env.GITCODE_REPO,
+    env.GITCODE_TOKEN,
+    "latest",
+    gcLatestRel,
+    "releases.json",
+    releasesPath
+  );
+  const gcVer = probeJsonEndpoint(gcLatestUrl, false);
+  console.log(`  [OK] 清单可达 (${gcVer}): ${gcLatestUrl}`);
+  const relVer = probeReleasesEndpoint(gcReleasesUrl, false);
+  console.log(`  [OK] 历史清单可达 (最新 ${relVer}): ${gcReleasesUrl}`);
+
+  // 2) GitHub：尽力而为，网络抖动不影响国内主链路
+  try {
     execFileSync(
       "git",
-      ["-C", RELEASE_ROOT, "add", "latest.json", "releases.json", "public/latest.json", "public/releases.json", "scripts/publish-release.mjs", "README.md"],
-      { stdio: "inherit" }
+      ["-C", RELEASE_ROOT, "-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=40", "push", "origin", "main"],
+      { stdio: "inherit", timeout: 180000 }
     );
-    const statusOut = execFileSync("git", ["-C", RELEASE_ROOT, "status", "--porcelain"], {
-      encoding: "utf8",
-    }).trim();
-    if (statusOut) {
-      execFileSync("git", ["-C", RELEASE_ROOT, "commit", "-m", `chore(release): publish ${tag}`], {
-        stdio: "inherit",
-      });
-    }
-    execFileSync("git", ["-C", RELEASE_ROOT, "push", "origin", "main"], { stdio: "inherit" });
-    execFileSync("git", ["-C", RELEASE_ROOT, "push", "gitcode", "main"], { stdio: "inherit" });
-
-    // 同步将 latest.json / releases.json 挂到 GitHub v<ver> Release 与 GitCode 滚动 latest Release
-    uploadGitHubAsset(
-      env.GITHUB_REPO,
-      env.GITHUB_TOKEN,
-      ghRelease,
-      "latest.json",
-      latestPath,
-      "application/json",
-      false
-    );
-    uploadGitHubAsset(
-      env.GITHUB_REPO,
-      env.GITHUB_TOKEN,
-      ghRelease,
-      "releases.json",
-      releasesPath,
-      "application/json",
-      false
-    );
-    const gcLatestRel = ensureGitCodeRelease(
-      env.GITCODE_REPO,
-      env.GITCODE_TOKEN,
-      "latest",
-      "Latest Manifest",
-      `Latest manifest pointer (${tag})`,
-      true
-    );
-    const gcLatestUrl = uploadGitCodeAsset(
-      env.GITCODE_REPO,
-      env.GITCODE_TOKEN,
-      "latest",
-      gcLatestRel,
-      "latest.json",
-      latestPath
-    );
-    const gcReleasesUrl = uploadGitCodeAsset(
-      env.GITCODE_REPO,
-      env.GITCODE_TOKEN,
-      "latest",
-      gcLatestRel,
-      "releases.json",
-      releasesPath
-    );
-
+    const ghRelease =
+      ghReleaseIn ||
+      ensureGitHubRelease(env.GITHUB_REPO, env.GITHUB_TOKEN, tag, manifest.version, manifest.notes);
+    uploadGitHubAsset(env.GITHUB_REPO, env.GITHUB_TOKEN, ghRelease, "latest.json", latestPath, "application/json", false);
+    uploadGitHubAsset(env.GITHUB_REPO, env.GITHUB_TOKEN, ghRelease, "releases.json", releasesPath, "application/json", false);
     const endpoints = [
-      { url: gcLatestUrl, useProxy: false },
-      { url: `https://raw.githubusercontent.com/${env.GITHUB_REPO}/main/latest.json`, useProxy: true },
-      { url: `https://github.com/${env.GITHUB_REPO}/releases/latest/download/latest.json`, useProxy: true },
+      `https://raw.githubusercontent.com/${env.GITHUB_REPO}/main/latest.json`,
+      `https://github.com/${env.GITHUB_REPO}/releases/latest/download/latest.json`,
     ];
-    for (const ep of endpoints) {
-      const ver = probeJsonEndpoint(ep.url, ep.useProxy);
-      console.log(`  [OK] 清单可达 (${ver}): ${ep.url}`);
+    for (const url of endpoints) {
+      const ver = probeJsonEndpoint(url, true);
+      console.log(`  [OK] 清单可达 (${ver}): ${url}`);
     }
-    const relVer = probeReleasesEndpoint(gcReleasesUrl, false);
-    console.log(`  [OK] 历史清单可达 (最新 ${relVer}): ${gcReleasesUrl}`);
+  } catch (err) {
+    warnings.push(`GitHub 同步未完成: ${String(err.message || err).split("\n")[0]}`);
+  }
+
+  if (warnings.length) {
+    for (const w of warnings) console.warn(`  [WARN] ${w}`);
+    console.warn(`发布完成（含告警，GitCode 主源已就绪，可稍后用 --sync-only 补齐 GitHub）: ${tag}`);
+    process.exitCode = 2;
+  } else {
     console.log(`发布完成: ${tag}`);
   }
 }
