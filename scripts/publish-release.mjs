@@ -448,6 +448,20 @@ function probeJsonEndpoint(url, useProxy) {
   return res.json.version;
 }
 
+function probeReleasesEndpoint(url, useProxy) {
+  const res = curlRequest({
+    url,
+    headers: { "User-Agent": "Tilia-Release-Probe/1.0" },
+    useProxy,
+    maxTime: 25,
+  });
+  const ct = (res.contentType || "").toLowerCase();
+  if (!res.ok || ct.includes("text/html") || !Array.isArray(res.json) || !res.json[0]?.version) {
+    throw new Error(`历史清单探活失败 (${res.status}, ct=${ct}): ${url}`);
+  }
+  return res.json[0].version;
+}
+
 function updateReleasesHistory(releasesPath, entry) {
   let list = [];
   if (fs.existsSync(releasesPath)) {
@@ -622,13 +636,22 @@ async function main() {
     execFileSync("git", ["-C", RELEASE_ROOT, "push", "origin", "main"], { stdio: "inherit" });
     execFileSync("git", ["-C", RELEASE_ROOT, "push", "gitcode", "main"], { stdio: "inherit" });
 
-    // 同步将 latest.json 挂到 GitHub v<ver> Release 与 GitCode 滚动 latest Release
+    // 同步将 latest.json / releases.json 挂到 GitHub v<ver> Release 与 GitCode 滚动 latest Release
     uploadGitHubAsset(
       env.GITHUB_REPO,
       env.GITHUB_TOKEN,
       ghRelease,
       "latest.json",
       latestPath,
+      "application/json",
+      false
+    );
+    uploadGitHubAsset(
+      env.GITHUB_REPO,
+      env.GITHUB_TOKEN,
+      ghRelease,
+      "releases.json",
+      releasesPath,
       "application/json",
       false
     );
@@ -648,6 +671,14 @@ async function main() {
       "latest.json",
       latestPath
     );
+    const gcReleasesUrl = uploadGitCodeAsset(
+      env.GITCODE_REPO,
+      env.GITCODE_TOKEN,
+      "latest",
+      gcLatestRel,
+      "releases.json",
+      releasesPath
+    );
 
     const endpoints = [
       { url: gcLatestUrl, useProxy: false },
@@ -658,6 +689,8 @@ async function main() {
       const ver = probeJsonEndpoint(ep.url, ep.useProxy);
       console.log(`  [OK] 清单可达 (${ver}): ${ep.url}`);
     }
+    const relVer = probeReleasesEndpoint(gcReleasesUrl, false);
+    console.log(`  [OK] 历史清单可达 (最新 ${relVer}): ${gcReleasesUrl}`);
     console.log(`发布完成: ${tag}`);
   }
 }
