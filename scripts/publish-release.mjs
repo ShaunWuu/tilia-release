@@ -420,13 +420,13 @@ function probeBinaryDownload(url, expectedMagicHex, useProxy) {
     const status = Number(codeStr) || 0;
     const ct = ctRaw.toLowerCase();
     const buf = fs.existsSync(tmpProbe) ? fs.readFileSync(tmpProbe) : Buffer.alloc(0);
-    const magic = buf.subarray(0, expectedMagicHex.length / 2).toString("hex");
     const okStatus = status === 200 || status === 206;
     const notHtml = !ct.includes("text/html");
-    const magicOk = magic === expectedMagicHex;
+    const magic = expectedMagicHex ? buf.subarray(0, expectedMagicHex.length / 2).toString("hex") : "";
+    const magicOk = expectedMagicHex ? magic === expectedMagicHex : buf.length >= 16;
     if (!okStatus || !notHtml || !magicOk) {
       throw new Error(
-        `无登录下载探活失败: ${url} -> status=${status}, content-type=${ct}, magic=${magic} (expected ${expectedMagicHex})`
+        `无登录下载探活失败: ${url} -> status=${status}, content-type=${ct}, len=${buf.length}, magic=${magic}`
       );
     }
     return { status, finalUrl, contentType: ct };
@@ -497,53 +497,96 @@ async function main() {
   }
   const privPem = fs.readFileSync(path.join(RELEASE_ROOT, "keys", "ed25519-private.pem"), "utf8");
   const pubMeta = JSON.parse(fs.readFileSync(path.join(RELEASE_ROOT, "public-key.json"), "utf8"));
-
-  const setupName = `Tilia-v${opts.version}-windows-x64-setup.exe`;
-  const portableName = `Tilia-v${opts.version}-windows-x64-portable.zip`;
-  const setupPath = path.join(opts.dist, setupName);
-  const portablePath = path.join(opts.dist, portableName);
-
-  for (const p of [setupPath, portablePath]) {
-    if (!fs.existsSync(p)) {
-      throw new Error(`未找到安装包产物: ${p}`);
-    }
-  }
-
-  const setupMeta = sha256File(setupPath);
-  const portableMeta = sha256File(portablePath);
   const tag = `v${opts.version}`;
 
-  console.log(`准备发布 ${tag}:`);
-  console.log(`  - ${setupName} (${setupMeta.size} bytes, sha256=${setupMeta.sha256})`);
-  console.log(`  - ${portableName} (${portableMeta.size} bytes, sha256=${portableMeta.sha256})`);
+  const specs = [
+    {
+      platform: "windows-x64",
+      kind: "installer",
+      filename: `Tilia-v${opts.version}-windows-x64-setup.exe`,
+      contentType: "application/vnd.microsoft.portable-executable",
+      magicHex: "4d5a",
+      required: true,
+    },
+    {
+      platform: "windows-x64",
+      kind: "portable",
+      filename: `Tilia-v${opts.version}-windows-x64-portable.zip`,
+      contentType: "application/zip",
+      magicHex: "504b",
+      required: true,
+    },
+    {
+      platform: "macos-arm64",
+      kind: "installer",
+      filename: `Tilia-v${opts.version}-macos-arm64.dmg`,
+      contentType: "application/x-apple-diskimage",
+      magicHex: "",
+      required: false,
+    },
+    {
+      platform: "macos-arm64",
+      kind: "portable",
+      filename: `Tilia-v${opts.version}-macos-arm64.zip`,
+      contentType: "application/zip",
+      magicHex: "504b",
+      required: false,
+    },
+    {
+      platform: "macos-x64",
+      kind: "installer",
+      filename: `Tilia-v${opts.version}-macos-x64.dmg`,
+      contentType: "application/x-apple-diskimage",
+      magicHex: "",
+      required: false,
+    },
+    {
+      platform: "macos-x64",
+      kind: "portable",
+      filename: `Tilia-v${opts.version}-macos-x64.zip`,
+      contentType: "application/zip",
+      magicHex: "504b",
+      required: false,
+    },
+  ];
 
-  let ghSetupUrl = `https://github.com/${env.GITHUB_REPO}/releases/download/${tag}/${setupName}`;
-  let ghPortableUrl = `https://github.com/${env.GITHUB_REPO}/releases/download/${tag}/${portableName}`;
-  let gcSetupUrl = `https://gitcode.com/${env.GITCODE_REPO}/releases/download/${tag}/${setupName}`;
-  let gcPortableUrl = `https://gitcode.com/${env.GITCODE_REPO}/releases/download/${tag}/${portableName}`;
+  const activeAssets = [];
+  console.log(`准备发布 ${tag}:`);
+  for (const spec of specs) {
+    const filePath = path.join(opts.dist, spec.filename);
+    if (!fs.existsSync(filePath)) {
+      if (spec.required) {
+        throw new Error(`未找到必需安装包产物: ${filePath}`);
+      }
+      continue;
+    }
+    const meta = sha256File(filePath);
+    console.log(`  - [${spec.platform}/${spec.kind}] ${spec.filename} (${meta.size} bytes, sha256=${meta.sha256})`);
+    activeAssets.push({
+      ...spec,
+      filePath,
+      size: meta.size,
+      sha256: meta.sha256,
+      ghUrl: `https://github.com/${env.GITHUB_REPO}/releases/download/${tag}/${spec.filename}`,
+      gcUrl: `https://gitcode.com/${env.GITCODE_REPO}/releases/download/${tag}/${spec.filename}`,
+    });
+  }
 
   let ghRelease = null;
   if (!opts.dryRun) {
     console.log("==> 1/5 上传 GitHub Release...");
     ghRelease = ensureGitHubRelease(env.GITHUB_REPO, env.GITHUB_TOKEN, tag, opts.version, opts.notes);
-    ghSetupUrl = uploadGitHubAsset(
-      env.GITHUB_REPO,
-      env.GITHUB_TOKEN,
-      ghRelease,
-      setupName,
-      setupPath,
-      "application/vnd.microsoft.portable-executable",
-      !opts.forceUpload
-    );
-    ghPortableUrl = uploadGitHubAsset(
-      env.GITHUB_REPO,
-      env.GITHUB_TOKEN,
-      ghRelease,
-      portableName,
-      portablePath,
-      "application/zip",
-      !opts.forceUpload
-    );
+    for (const item of activeAssets) {
+      item.ghUrl = uploadGitHubAsset(
+        env.GITHUB_REPO,
+        env.GITHUB_TOKEN,
+        ghRelease,
+        item.filename,
+        item.filePath,
+        item.contentType,
+        !opts.forceUpload
+      );
+    }
 
     console.log("==> 2/5 上传 GitCode Release...");
     const gcRelease = ensureGitCodeRelease(
@@ -554,62 +597,48 @@ async function main() {
       opts.notes,
       false
     );
-    gcSetupUrl = uploadGitCodeAsset(
-      env.GITCODE_REPO,
-      env.GITCODE_TOKEN,
-      tag,
-      gcRelease,
-      setupName,
-      setupPath
-    );
-    gcPortableUrl = uploadGitCodeAsset(
-      env.GITCODE_REPO,
-      env.GITCODE_TOKEN,
-      tag,
-      gcRelease,
-      portableName,
-      portablePath
-    );
+    for (const item of activeAssets) {
+      item.gcUrl = uploadGitCodeAsset(
+        env.GITCODE_REPO,
+        env.GITCODE_TOKEN,
+        tag,
+        gcRelease,
+        item.filename,
+        item.filePath
+      );
+    }
 
     console.log("==> 3/5 无登录直链探活校验...");
-    probeBinaryDownload(gcSetupUrl, "4d5a", false);
-    console.log(`  [OK] GitCode setup (direct): ${gcSetupUrl}`);
-    probeBinaryDownload(gcPortableUrl, "504b", false);
-    console.log(`  [OK] GitCode portable (direct): ${gcPortableUrl}`);
-    probeBinaryDownload(ghSetupUrl, "4d5a", true);
-    console.log(`  [OK] GitHub setup: ${ghSetupUrl}`);
-    probeBinaryDownload(ghPortableUrl, "504b", true);
-    console.log(`  [OK] GitHub portable: ${ghPortableUrl}`);
+    for (const item of activeAssets) {
+      probeBinaryDownload(item.gcUrl, item.magicHex, false);
+      console.log(`  [OK] GitCode (${item.platform}/${item.kind}): ${item.gcUrl}`);
+      probeBinaryDownload(item.ghUrl, item.magicHex, true);
+      console.log(`  [OK] GitHub (${item.platform}/${item.kind}): ${item.ghUrl}`);
+    }
   }
 
   const pubDate = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+  const platformsObj = {};
+  for (const item of activeAssets) {
+    if (!platformsObj[item.platform]) {
+      platformsObj[item.platform] = {};
+    }
+    platformsObj[item.platform][item.kind] = {
+      filename: item.filename,
+      size: item.size,
+      sha256: item.sha256,
+      urls: [
+        { region: "cn", label: "gitcode", url: item.gcUrl },
+        { region: "global", label: "github", url: item.ghUrl },
+      ],
+    };
+  }
   const manifest = {
     manifest_version: 1,
     version: opts.version,
     pub_date: pubDate,
     notes: opts.notes,
-    platforms: {
-      "windows-x64": {
-        installer: {
-          filename: setupName,
-          size: setupMeta.size,
-          sha256: setupMeta.sha256,
-          urls: [
-            { region: "cn", label: "gitcode", url: gcSetupUrl },
-            { region: "global", label: "github", url: ghSetupUrl },
-          ],
-        },
-        portable: {
-          filename: portableName,
-          size: portableMeta.size,
-          sha256: portableMeta.sha256,
-          urls: [
-            { region: "cn", label: "gitcode", url: gcPortableUrl },
-            { region: "global", label: "github", url: ghPortableUrl },
-          ],
-        },
-      },
-    },
+    platforms: platformsObj,
   };
   manifest.signature = signManifest(manifest, privPem, pubMeta.publicKeyBase64);
 

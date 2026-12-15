@@ -1,5 +1,120 @@
 [
   {
+    "version": "0.1.181",
+    "pub_date": "2026-12-15T01:55:05Z",
+    "notes": "新增 macOS 原生版本（Apple Silicon 与 Intel 双架构），完善 macOS 端自动更新与官网分平台下载。",
+    "platforms": {
+      "windows-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.181-windows-x64-setup.exe",
+          "size": 24681821,
+          "sha256": "64f13681db323866320ffc2c1a9519fec131cea72148b1e15242ac88b2309ce3",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.181/Tilia-v0.1.181-windows-x64-setup.exe"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.181/Tilia-v0.1.181-windows-x64-setup.exe"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.181-windows-x64-portable.zip",
+          "size": 26787025,
+          "sha256": "a72d67794f26a769c09644790d6c5d4524697a0b1b37d0eea44e02f8008d2805",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.181/Tilia-v0.1.181-windows-x64-portable.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.181/Tilia-v0.1.181-windows-x64-portable.zip"
+            }
+          ]
+        }
+      },
+      "macos-arm64": {
+        "installer": {
+          "filename": "Tilia-v0.1.181-macos-arm64.dmg",
+          "size": 29929607,
+          "sha256": "6382f378ff01d7bc2eacc46fa95d640e8d4ac8b0ab4190094065a98c429931a1",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.181/Tilia-v0.1.181-macos-arm64.dmg"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.181/Tilia-v0.1.181-macos-arm64.dmg"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.181-macos-arm64.zip",
+          "size": 26777846,
+          "sha256": "a31b16028440df6bf947a7fcb2bbc6712bcfcfc4b012f06d9d25d75455f64882",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.181/Tilia-v0.1.181-macos-arm64.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.181/Tilia-v0.1.181-macos-arm64.zip"
+            }
+          ]
+        }
+      },
+      "macos-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.181-macos-x64.dmg",
+          "size": 32125091,
+          "sha256": "8e8bbb30124ac84d319b10afba4742847c711bdcfe322f9001941b4f29398364",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.181/Tilia-v0.1.181-macos-x64.dmg"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.181/Tilia-v0.1.181-macos-x64.dmg"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.181-macos-x64.zip",
+          "size": 28617362,
+          "sha256": "107093ad395bb482e189dd9a7606f24cf1327aa27598f6ebcff7590ccf09285a",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.181/Tilia-v0.1.181-macos-x64.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.181/Tilia-v0.1.181-macos-x64.zip"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     "version": "0.1.180",
     "pub_date": "2026-12-14T11:31:26Z",
     "notes": "新增国内外双源自动更新与安全校验；优化官网下载体验。",
