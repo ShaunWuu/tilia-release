@@ -1,5 +1,120 @@
 [
   {
+    "version": "0.1.187",
+    "pub_date": "2026-12-17T02:14:55Z",
+    "notes": "新增原生系统透明模糊背景（Windows 11 Mica / macOS Vibrancy）、120Hz+ 划词 AI 圆点与菜单正反向动效、图片 Base64 内嵌、极简轮播卡片与全表格边框拖拽调大小；修复标签页显示关闭按钮设置与宽度回收，优化标签页样式/触顶回弹、Git 纯色状态、按住 Ctrl/⌘ 悬浮 URL 手型指针与 3 级有序列表对齐。",
+    "platforms": {
+      "windows-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.187-windows-x64-setup.exe",
+          "size": 26545123,
+          "sha256": "7b84f8126ab8228b0dd1612d81cd596cc8ed566ca5a943fc363d9d7454865d9b",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.187/Tilia-v0.1.187-windows-x64-setup.exe"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.187/Tilia-v0.1.187-windows-x64-setup.exe"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.187-windows-x64-portable.zip",
+          "size": 28843085,
+          "sha256": "22e34173c82426ae79e2324bff9d995ef215616f4fcff0a6c3fa8a7211fcdad8",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.187/Tilia-v0.1.187-windows-x64-portable.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.187/Tilia-v0.1.187-windows-x64-portable.zip"
+            }
+          ]
+        }
+      },
+      "macos-arm64": {
+        "installer": {
+          "filename": "Tilia-v0.1.187-macos-arm64.dmg",
+          "size": 31974933,
+          "sha256": "bf6e1fd7d69a80c491309eb695919f513a24b43463ed9a7b79ee80f3e38778c0",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.187/Tilia-v0.1.187-macos-arm64.dmg"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.187/Tilia-v0.1.187-macos-arm64.dmg"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.187-macos-arm64.zip",
+          "size": 28710766,
+          "sha256": "f76bda60896ed5340607bc07502a2e4fcc82556bfbe1b2e337ab720b16c138ae",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.187/Tilia-v0.1.187-macos-arm64.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.187/Tilia-v0.1.187-macos-arm64.zip"
+            }
+          ]
+        }
+      },
+      "macos-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.187-macos-x64.dmg",
+          "size": 34989856,
+          "sha256": "3135277f877d8912c42b3f6bae49044407a34e3d4a9c951b199c3f22fa7730ce",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.187/Tilia-v0.1.187-macos-x64.dmg"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.187/Tilia-v0.1.187-macos-x64.dmg"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.187-macos-x64.zip",
+          "size": 30607378,
+          "sha256": "b596164ea4ecd3f08c15a8ca0dc125a63fb93bfe69161a1bc1bcd5c762cf3731",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.187/Tilia-v0.1.187-macos-x64.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.187/Tilia-v0.1.187-macos-x64.zip"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     "version": "0.1.186",
     "pub_date": "2026-12-15T20:04:27Z",
     "notes": "优化大文件渐进式加载滚动体验、列表行首退化缩进对齐、引用块与折叠交互及 macOS 超宽表格横向滚动表现，精简空目录面板与代码块/图表视觉。",
