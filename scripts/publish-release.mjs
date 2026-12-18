@@ -548,9 +548,75 @@ async function main() {
       magicHex: "504b",
       required: false,
     },
+    {
+      platform: "linux-x64",
+      kind: "installer",
+      filename: `Tilia-v${opts.version}-linux-x64.AppImage`,
+      contentType: "application/vnd.appimage",
+      magicHex: "7f454c46",
+      required: false,
+    },
+    {
+      platform: "linux-x64",
+      kind: "portable",
+      filename: `Tilia-v${opts.version}-linux-x64.tar.gz`,
+      contentType: "application/gzip",
+      magicHex: "1f8b",
+      required: false,
+    },
+    {
+      platform: "linux-arm64",
+      kind: "installer",
+      filename: `Tilia-v${opts.version}-linux-arm64.AppImage`,
+      contentType: "application/vnd.appimage",
+      magicHex: "7f454c46",
+      required: false,
+    },
+    {
+      platform: "linux-arm64",
+      kind: "portable",
+      filename: `Tilia-v${opts.version}-linux-arm64.tar.gz`,
+      contentType: "application/gzip",
+      magicHex: "1f8b",
+      required: false,
+    },
+  ];
+
+  // 发行版原生包（.deb / .rpm）随 Release 附件同步上传并探活，但不写入 latest.json 签名平台字段，
+  // 以确保已发布桌面客户端的 Ed25519 规范签名负载 100% 向后兼容。
+  const extraSpecs = [
+    {
+      platform: "linux-x64",
+      kind: "deb",
+      filename: `Tilia-v${opts.version}-linux-x64.deb`,
+      contentType: "application/vnd.debian.binary-package",
+      magicHex: "213c617263683e0a",
+    },
+    {
+      platform: "linux-x64",
+      kind: "rpm",
+      filename: `Tilia-v${opts.version}-linux-x64.rpm`,
+      contentType: "application/x-rpm",
+      magicHex: "edabeedb",
+    },
+    {
+      platform: "linux-arm64",
+      kind: "deb",
+      filename: `Tilia-v${opts.version}-linux-arm64.deb`,
+      contentType: "application/vnd.debian.binary-package",
+      magicHex: "213c617263683e0a",
+    },
+    {
+      platform: "linux-arm64",
+      kind: "rpm",
+      filename: `Tilia-v${opts.version}-linux-arm64.rpm`,
+      contentType: "application/x-rpm",
+      magicHex: "edabeedb",
+    },
   ];
 
   const activeAssets = [];
+  const activeExtraAssets = [];
   console.log(`准备发布 ${tag}:`);
   for (const spec of specs) {
     const filePath = path.join(opts.dist, spec.filename);
@@ -571,12 +637,28 @@ async function main() {
       gcUrl: `https://gitcode.com/${env.GITCODE_REPO}/releases/download/${tag}/${spec.filename}`,
     });
   }
+  for (const spec of extraSpecs) {
+    const filePath = path.join(opts.dist, spec.filename);
+    if (!fs.existsSync(filePath)) continue;
+    const meta = sha256File(filePath);
+    console.log(`  - [${spec.platform}/${spec.kind} (release-only)] ${spec.filename} (${meta.size} bytes, sha256=${meta.sha256})`);
+    activeExtraAssets.push({
+      ...spec,
+      filePath,
+      size: meta.size,
+      sha256: meta.sha256,
+      ghUrl: `https://github.com/${env.GITHUB_REPO}/releases/download/${tag}/${spec.filename}`,
+      gcUrl: `https://gitcode.com/${env.GITCODE_REPO}/releases/download/${tag}/${spec.filename}`,
+    });
+  }
+
+  const allUploadAssets = [...activeAssets, ...activeExtraAssets];
 
   let ghRelease = null;
   if (!opts.dryRun) {
     console.log("==> 1/5 上传 GitHub Release...");
     ghRelease = ensureGitHubRelease(env.GITHUB_REPO, env.GITHUB_TOKEN, tag, opts.version, opts.notes);
-    for (const item of activeAssets) {
+    for (const item of allUploadAssets) {
       item.ghUrl = uploadGitHubAsset(
         env.GITHUB_REPO,
         env.GITHUB_TOKEN,
@@ -597,7 +679,7 @@ async function main() {
       opts.notes,
       false
     );
-    for (const item of activeAssets) {
+    for (const item of allUploadAssets) {
       item.gcUrl = uploadGitCodeAsset(
         env.GITCODE_REPO,
         env.GITCODE_TOKEN,
@@ -609,7 +691,7 @@ async function main() {
     }
 
     console.log("==> 3/5 无登录直链探活校验...");
-    for (const item of activeAssets) {
+    for (const item of allUploadAssets) {
       probeBinaryDownload(item.gcUrl, item.magicHex, false);
       console.log(`  [OK] GitCode (${item.platform}/${item.kind}): ${item.gcUrl}`);
       probeBinaryDownload(item.ghUrl, item.magicHex, true);
