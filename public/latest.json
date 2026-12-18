@@ -1,8 +1,8 @@
 {
   "manifest_version": 1,
   "version": "0.1.192",
-  "pub_date": "2026-12-18T18:50:09Z",
-  "notes": "- 全面优化 256MB 以内超大文稿加载与关闭流畅度：在保持 256MB 原生全量打开能力的前提下，消除加载期主线程重复遍历与海量目录元素阻塞，将重型文稿清理移至后台异步释放，实现超大文稿顺滑阅读与瞬时关闭，加载途中关闭可即时中止\n- 精修搜索与替换交互体验：左栏搜索筛选图标与替换按钮统一同高同圆角单行排布并加入平滑展开收起动效；正文查找替换行消除首帧跳动并严格对齐输入框与按钮；所有搜索与替换输入框新增一键清空图标\n- 根治滚动条边缘显示异常与卡片模糊：彻底移除滚动条悬停时出现的异常竖条伪影，统一左栏四个视图的自动显隐行为；移除标签页总览卡片底色透影模糊，修复关闭至单标签页时的背景闪烁\n- 完善多类型文件与专注写作体验：从搜索打开 PDF 时改为异步调用系统预览器打开，避免界面卡顿；全屏专注模式下鼠标移至顶部整行可平滑唤出居中标签式窗口拖动把手；统一跨平台拖拽光标、同级目录图标对齐并精简未启用版本管理目录的空态界面",
+  "pub_date": "2026-12-18T19:54:19Z",
+  "notes": "- 新增 Linux 原生桌面版本（支持 x86_64 与 ARM64 双架构），提供 AppImage、.deb、.rpm 与 .tar.gz 全格式安装包及自动更新支持\n- 全面优化 256MB 以内超大文稿加载与关闭流畅度：在保持 256MB 原生全量打开能力的前提下，消除加载期主线程重复遍历与海量目录元素阻塞，将重型文稿清理移至后台异步释放，实现超大文稿顺滑阅读与瞬时关闭，加载途中关闭可即时中止\n- 精修搜索与替换交互体验：左栏搜索筛选图标与替换按钮统一同高同圆角单行排布并加入平滑展开收起动效；正文查找替换行消除首帧跳动并严格对齐输入框与按钮；所有搜索与替换输入框新增一键清空图标\n- 根治滚动条边缘显示异常与卡片模糊：彻底移除滚动条悬停时出现的异常竖条伪影，统一左栏四个视图的自动显隐行为；移除标签页总览卡片底色透影模糊，修复关闭至单标签页时的背景闪烁\n- 完善多类型文件与专注写作体验：从搜索打开 PDF 时改为异步调用系统预览器打开，避免界面卡顿；全屏专注模式下鼠标移至顶部整行可平滑唤出居中标签式窗口拖动把手；统一跨平台拖拽光标、同级目录图标对齐并精简未启用版本管理目录的空态界面",
   "platforms": {
     "windows-x64": {
       "installer": {
@@ -111,7 +111,79 @@
           }
         ]
       }
+    },
+    "linux-x64": {
+      "installer": {
+        "filename": "Tilia-v0.1.192-linux-x64.AppImage",
+        "size": 36059640,
+        "sha256": "37b45d08d000a98d8e6a5887100802a7bb1e873696241c248f6b6dd97ccb215b",
+        "urls": [
+          {
+            "region": "cn",
+            "label": "gitcode",
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.192/Tilia-v0.1.192-linux-x64.AppImage"
+          },
+          {
+            "region": "global",
+            "label": "github",
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.192/Tilia-v0.1.192-linux-x64.AppImage"
+          }
+        ]
+      },
+      "portable": {
+        "filename": "Tilia-v0.1.192-linux-x64.tar.gz",
+        "size": 38154432,
+        "sha256": "7850ea8411cebeb6cbae2ffb9a256031210d46c19e6339b338e2e9401985f5d0",
+        "urls": [
+          {
+            "region": "cn",
+            "label": "gitcode",
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.192/Tilia-v0.1.192-linux-x64.tar.gz"
+          },
+          {
+            "region": "global",
+            "label": "github",
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.192/Tilia-v0.1.192-linux-x64.tar.gz"
+          }
+        ]
+      }
+    },
+    "linux-arm64": {
+      "installer": {
+        "filename": "Tilia-v0.1.192-linux-arm64.AppImage",
+        "size": 33856008,
+        "sha256": "a9166f6e9ce6b441d727b522bdad02f623411f43eca80ab1a9712fcaaede806b",
+        "urls": [
+          {
+            "region": "cn",
+            "label": "gitcode",
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.192/Tilia-v0.1.192-linux-arm64.AppImage"
+          },
+          {
+            "region": "global",
+            "label": "github",
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.192/Tilia-v0.1.192-linux-arm64.AppImage"
+          }
+        ]
+      },
+      "portable": {
+        "filename": "Tilia-v0.1.192-linux-arm64.tar.gz",
+        "size": 35831425,
+        "sha256": "d7fab2f348e090969af2e777734124c1d236e0aa965a019e0a1626f8138ef2b4",
+        "urls": [
+          {
+            "region": "cn",
+            "label": "gitcode",
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.192/Tilia-v0.1.192-linux-arm64.tar.gz"
+          },
+          {
+            "region": "global",
+            "label": "github",
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.192/Tilia-v0.1.192-linux-arm64.tar.gz"
+          }
+        ]
+      }
     }
   },
-  "signature": "7ietnlxtKAr3Gz4lmk7Xi5MsblLT2m8dDrA/T/ayBu51BfXggsikHyCSVUd7YhE6+cMXvE5cGvnQuytQIo7IBA=="
+  "signature": "gtf70ahw9q0/spf1amRN426PVkQOy48nbQ++Gr2u2OrCgLyZ1KJoMxmy83sAU/ZlyubcBKRWBhFCq6jtsnAgDg=="
 }
