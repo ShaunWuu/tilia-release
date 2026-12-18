@@ -1,5 +1,120 @@
 [
   {
+    "version": "0.1.191",
+    "pub_date": "2026-12-18T16:08:43Z",
+    "notes": "- 全面精修双端视觉与交互细节：统一桌面端按钮与文字对比度、克制主题色占比并降低非必要边框噪点，全量弹窗与抽屉统一对称无回弹动效并遵循系统减弱动态效果偏好\n- 优化标签栏与侧栏流畅体验：修复多标签横向溢出抽动与关闭后悬浮光条错位，新增关闭至单标签平滑展开与关闭按钮悬停渐入渐出；左栏搜索与正文查找升级为通透凹槽与 4 枚语义筛选图标，精简未启用版本管理目录的空态展示\n- 修复宽表格横向滚动与排版设置细节：恢复宽表格底部滚动条与选中单元格自动横滚定位；修复滚动条在超大文档下的边缘显示异常；支持设置页独立配置图片编号位置，个人词典标签去除多余边框，字体输入框改为直接展示当前实际生效的字体\n- 精简窗口与 AI 动效设置：Windows 顶栏左上角改为紧凑品牌图标与四项核心文件菜单，底栏状态按钮与操作系统窗口圆角同心对齐；统一液态玻璃波纹为 AI 文本优化默认动效，设置页仅保留「减弱动态效果」开关",
+    "platforms": {
+      "windows-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.191-windows-x64-setup.exe",
+          "size": 27991070,
+          "sha256": "3112acfc0638c5cce1d7365a3ba44c349c4bd85fb6bffa9c5d44906ec52e02a8",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.191/Tilia-v0.1.191-windows-x64-setup.exe"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.191/Tilia-v0.1.191-windows-x64-setup.exe"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.191-windows-x64-portable.zip",
+          "size": 30427371,
+          "sha256": "23099ed5fdc35a3f14c6e71261022a722f2c60f84d789aba019d65c31faf4d2d",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.191/Tilia-v0.1.191-windows-x64-portable.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.191/Tilia-v0.1.191-windows-x64-portable.zip"
+            }
+          ]
+        }
+      },
+      "macos-arm64": {
+        "installer": {
+          "filename": "Tilia-v0.1.191-macos-arm64.dmg",
+          "size": 31965331,
+          "sha256": "b2958d44957b0e5ddb12c9ca70c520a82f640fac77014bee4653d29fa5acd6a3",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.191/Tilia-v0.1.191-macos-arm64.dmg"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.191/Tilia-v0.1.191-macos-arm64.dmg"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.191-macos-arm64.zip",
+          "size": 30827205,
+          "sha256": "edcdc388dd1c2dab035e3a8775040286ee57f30b64cb2b093e8331593cfd4f41",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.191/Tilia-v0.1.191-macos-arm64.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.191/Tilia-v0.1.191-macos-arm64.zip"
+            }
+          ]
+        }
+      },
+      "macos-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.191-macos-x64.dmg",
+          "size": 34034645,
+          "sha256": "4f4b390915f973ee42ecedc5825d918f90291683a82ab2bfb4e35d4ecf901538",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.191/Tilia-v0.1.191-macos-x64.dmg"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.191/Tilia-v0.1.191-macos-x64.dmg"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.191-macos-x64.zip",
+          "size": 32929175,
+          "sha256": "0dd44ae7713f70f692ef2bf678e09e9d25631c63f81d1c682242d01a25069e7e",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.191/Tilia-v0.1.191-macos-x64.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.191/Tilia-v0.1.191-macos-x64.zip"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     "version": "0.1.189",
     "pub_date": "2026-12-17T19:33:20Z",
     "notes": "- 全新极简苹果风整体布局：重构全高毛玻璃左侧栏、紧凑单行融合顶栏与磁盘式标签行，左栏、顶栏、底栏与右栏展开均呈现通透的系统原生模糊玻璃材质，全端边角与窗口外框同心对齐\n- 新增无边框等大网格「标签页总览」视图，支持即时筛选与右上角一键关闭；新建文稿按钮全场景常驻可见，标签页新增、关闭与拖拽重排具备平滑伸缩过渡\n- 统一全应用菜单与浮层视觉语言：文件、视图与阅读专注、AI 协作助手、导出与分享、工作区下拉、底栏版本右键菜单及正文右键菜单全部升级为无边框立体阴影与悬浮背景滑移交互；底部操作反馈升级为灵动悬浮提示\n- 升级交互卡片与编辑细节：轮播卡片支持鼠标水平滚轮、触控板左右滑动与 Shift + 滚轮切页并锁定切换器位置；流程图、手绘白板、数学公式与轮播卡片控制栏统一无边框设计，切换源码不再触发页面滚动；代码块语言下拉箭头与右上角操作改为悬停按需显示\n- 折叠内容块新增双向对称平滑展开与收起动效并修复点击退出问题；左栏大纲与浮动目录新增随正文滚动平滑跟随的高亮背景\n- 精简底栏版本状态为分支名与绿色可提交 / 蓝色可拉取指示箭头，支持右键直达常用版本操作；设置页返回按钮与首页左下角设置按钮同位同尺寸，一键原地切换；恢复 Windows 极简圆角自定义窗口按钮，并全新打造 macOS 极简引导式安装界面",
