@@ -25,7 +25,7 @@ GITCODE_TOKEN=...
 ## 日常发版命令
 
 ```bash
-node scripts/publish-release.mjs --version 0.1.180 --dist ../downmark/dist --notes "更新说明"
+node scripts/publish-release.mjs --version 0.1.180 --dist ../tilia/dist --notes "更新说明"
 ```
 
 常用参数：

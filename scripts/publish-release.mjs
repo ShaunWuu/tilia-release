@@ -12,7 +12,7 @@ const RELEASE_ROOT = path.resolve(__dirname, "..");
 function parseArgs(argv) {
   const opts = {
     version: "",
-    dist: path.resolve(RELEASE_ROOT, "..", "downmark", "dist"),
+    dist: path.resolve(RELEASE_ROOT, "..", "tilia", "dist"),
     notes: "",
     notesFile: "",
     dryRun: false,
