@@ -1,5 +1,192 @@
 [
   {
+    "version": "0.1.204",
+    "pub_date": "2026-12-23T17:16:15Z",
+    "notes": "- 修复 Windows 应用内自动更新点击安装后未完成替换的问题\n- 全面优化 Mermaid 与 Excalidraw 渲染清晰度、透明画布背景、正文中平滑缩放、下方源码抽屉高亮与拖拽光标反馈\n- 统一数学公式、代码块与轮播卡片悬浮胶囊工具栏，并在拖拽块左侧新增当前内容类型图标\n- 支持标题（H1–H6）与多行列表通过 Tab / Shift+Tab 调整层级，触达层级上限时提供方向轻推回弹提示\n- 修复思维导图 Tab 新增子节点问题，实现按标签页独立隔离思维导图模式，并补齐节点增删、选中滑移与折叠展开动效\n- 文件保存失败（只读、权限不足、文件被占用等）时立即告知具体原因并停止自动重试",
+    "platforms": {
+      "windows-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.204-windows-x64-setup.exe",
+          "size": 22402843,
+          "sha256": "c65910786352e641df29b45fda30360b91846ff255fb0313e4b98f0200383145",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-windows-x64-setup.exe"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-windows-x64-setup.exe"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.204-windows-x64-portable.zip",
+          "size": 24999810,
+          "sha256": "b9242afc5e02a99ab1472b445506bc72704d25a7b6d69d13e2e88c65d67f0811",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-windows-x64-portable.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-windows-x64-portable.zip"
+            }
+          ]
+        }
+      },
+      "macos-arm64": {
+        "installer": {
+          "filename": "Tilia-v0.1.204-macos-arm64.dmg",
+          "size": 24639003,
+          "sha256": "7aef5d36544a7760da1cdcb0d5033a18cf2e1c69098893c3058861c0e3f6cb2f",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-macos-arm64.dmg"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-macos-arm64.dmg"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.204-macos-arm64.zip",
+          "size": 24255793,
+          "sha256": "5ffadf75a50e075a376ad389972a3343dbc8ca6e57791d664622da980fb39364",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-macos-arm64.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-macos-arm64.zip"
+            }
+          ]
+        }
+      },
+      "macos-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.204-macos-x64.dmg",
+          "size": 27211760,
+          "sha256": "f937a5d547ae5ddf9dab7c40b879cce85ffd218a6a86049ff420298007387e78",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-macos-x64.dmg"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-macos-x64.dmg"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.204-macos-x64.zip",
+          "size": 26620907,
+          "sha256": "78ce103ebc0f48de35b7927edbb284fa85ce7b4612856d112d0050e95a6c3237",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-macos-x64.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-macos-x64.zip"
+            }
+          ]
+        }
+      },
+      "linux-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.204-linux-x64.AppImage",
+          "size": 31205880,
+          "sha256": "371f5875caa225ebec928286350cb4889f9ac4143d79d29bf9c02ca4f764704f",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-linux-x64.AppImage"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-linux-x64.AppImage"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.204-linux-x64.tar.gz",
+          "size": 32741826,
+          "sha256": "08ef782a0214086df01bff118a09a3d3d0759ba52b2f46e27acefd9287e860ea",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-linux-x64.tar.gz"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-linux-x64.tar.gz"
+            }
+          ]
+        }
+      },
+      "linux-arm64": {
+        "installer": {
+          "filename": "Tilia-v0.1.204-linux-arm64.AppImage",
+          "size": 29768200,
+          "sha256": "8b745782bf962b67e957e30fcd8da562466f12c635c9b8443b77887558d47ca0",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-linux-arm64.AppImage"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-linux-arm64.AppImage"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.204-linux-arm64.tar.gz",
+          "size": 31155899,
+          "sha256": "f42be81cd8456ef06348c3f4d08de4a274cf57fa94ee5aafe438c09ac747e037",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-linux-arm64.tar.gz"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.204/Tilia-v0.1.204-linux-arm64.tar.gz"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     "version": "0.1.203",
     "pub_date": "2026-12-23T12:27:47Z",
     "notes": "### ✨ 核心亮点\n\n- **Mermaid 图表渲染全面升级**：重构原生排版与绘图效果，全图种（流程图、状态图、类图、ER 图、思维导图等）默认采用清晰规整的**横平竖直圆角折线**连接，端口均匀排布、回环与自环自动避让不交叉；支持「纸墨极简 / 柔和彩色 / 经典线稿」三种外观切换，适配亮暗主题并同步至所有导出格式（HTML / PDF / 长图 / 幻灯片 / 公众号 / Word 等）。\n- **独立全屏图表工作室**：在主画布悬停 Mermaid 或 Excalidraw 图表即可点击全屏按钮打开独立最大化窗口查看；支持一键切换「查看 / 编辑」模式——Mermaid 提供双栏实时源码编辑与预览，Excalidraw 提供完整交互式手绘白板，修改可一键原子写回主文档。\n- **超大型图表与白板流畅展示**：针对几十节点的大型架构图与超大跨度白板优化渲染预算、自适应缩放范围（支持低至 `10%` 完整一览）、拖拽平移范围与视口裁剪；完整支持 Excalidraw 分组框背景/标题与容器绑定文字自动居中。\n\n### 🐛 问题修复\n\n- 修复通过左侧拖拽块移动有序列表或无序列表后，被拖动内容意外变成普通正文的问题。\n- 优化图表工作室全屏查看模式的留白避让，超高架构图底部节点不再被悬浮工具条遮挡。\n- 优化 Excalidraw 分组框标题在低缩放比例下的显示位置，避免贴近边框。\n\n### ⚡ 性能与体积优化\n\n- 优化多端构建与打包管线，显著减小各平台安装包下载体积并提升图表与大型文档的响应速度。",
