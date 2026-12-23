@@ -1,189 +1,189 @@
 {
   "manifest_version": 1,
-  "version": "0.1.201",
-  "pub_date": "2026-12-22T09:00:00Z",
-  "notes": "- 优化表格行列删除交互：悬停垃圾桶时待删行与列仅呈现柔和红底高亮并去掉多余边框；激活表格删除条期间屏蔽气泡插入器，避免与删除按钮重叠\n- 对齐 macOS 窗口左下角同心圆角：统一主界面「设置」按钮与设置页「返回」按钮的圆角几何并适配最新系统窗口弧度，视觉衔接更加柔和一致\n- 升级浮动迷你目录三段式交互：鼠标移入正文最左侧目录列时从左侧浮现迷你横条，移至横条上展开完整目录卡片，移开卡片后先收缩回迷你横条，静置片刻再自动向左收起隐藏\n- 全面精简底栏冗余提示：静默表格编辑、自动保存、日常打开重命名与重复弹窗等高频干扰提示；将远端同步、推送与文稿衍生任务统一收纳至底栏轻进度槽，并清理多语言包中的多余旧词条",
+  "version": "0.1.202",
+  "pub_date": "2026-12-23T08:53:31Z",
+  "notes": "### 优化与性能\n- 大幅降低应用常驻内存占用，长时间写作与多标签切换更轻快。\n- 停用设置页头像切换入口，界面更简洁专注。\n- 滚动正文时迷你悬浮目录与鼠标悬停扫动效果保持一致，视觉过渡更连贯。\n- 图钉固定展开面板时减少不必要的重复刷新，运行更省心。\n- 手动「检查更新」失败时新增柔和红色提示与轻晃反馈，过渡期间仍可直接点击重试；后台静默检查不再误报错误状态。\n\n### 界面与交互\n- 选中文本上方悬浮菜单改为横条排布，操作文案精简为二字（翻译、润色、精简、扩写）；点击末尾省略号可在保持选区的前提下展开「关闭 / 永久关闭」，并自动避让顶部与窗口边缘。\n- `/table` 9×9 表格尺寸选择器新增逐格平滑选中与取消选中动效，手感更跟手。\n- 拖动标签页时消除背景内阴影透出，标签拖拽视觉更干净。\n- Windows 顶栏将编辑视图按钮移至标签总览右侧，布局更顺手。\n- 表头排序新增轻柔微动效，并防止快速连点误触发单元格编辑。\n\n### 编辑与稳定性\n- 彻底修复新建文稿后立即删除首行或删空标题时可能出现的闪退或输入框消失问题。\n- 全面修复多行有序/无序列表的 `Tab` / `Shift+Tab` 缩进、续行跟随、引用块内嵌套列表缩进、分屏对照模式同步及折叠状态保持。\n- 修复复选框转换为无序列表，以及列表之间粘贴、回车、删除和插入空行时出现的多余空行与内容粘连问题。\n- 修复横划多选表格时删除操作漏删多列，以及宽表横向滚动后排序浮层位置偏移的问题。\n- 新增支持 `1)` 形式的括号有序列表写法。",
   "platforms": {
     "windows-x64": {
       "installer": {
-        "filename": "Tilia-v0.1.201-windows-x64-setup.exe",
-        "size": 29521333,
-        "sha256": "0c75242c905064bdce85a4abca247eb1d1587d6f1e6d20fb3c1b384e34b2ae35",
+        "filename": "Tilia-v0.1.202-windows-x64-setup.exe",
+        "size": 29229670,
+        "sha256": "ccb6acc1eaabb7af12d35f9b05522461a2b5ada72bdadf265d00cbec282a350a",
         "urls": [
           {
             "region": "cn",
             "label": "gitcode",
-            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-windows-x64-setup.exe"
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-windows-x64-setup.exe"
           },
           {
             "region": "global",
             "label": "github",
-            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-windows-x64-setup.exe"
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-windows-x64-setup.exe"
           }
         ]
       },
       "portable": {
-        "filename": "Tilia-v0.1.201-windows-x64-portable.zip",
-        "size": 31998016,
-        "sha256": "d215676cc61cc808c9c2f06226ddaba6efdc3f2ed7f61cec613c68f4c5923299",
+        "filename": "Tilia-v0.1.202-windows-x64-portable.zip",
+        "size": 31776207,
+        "sha256": "6f021a3e6eb0df5e24466ea158a032d2e584b1a33afc4e53a822bd6a45aea79b",
         "urls": [
           {
             "region": "cn",
             "label": "gitcode",
-            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-windows-x64-portable.zip"
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-windows-x64-portable.zip"
           },
           {
             "region": "global",
             "label": "github",
-            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-windows-x64-portable.zip"
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-windows-x64-portable.zip"
           }
         ]
       }
     },
     "macos-arm64": {
       "installer": {
-        "filename": "Tilia-v0.1.201-macos-arm64.dmg",
-        "size": 33406369,
-        "sha256": "553eb8a2c92a71495db028e251f09d34f5fa832c74c274711a10321f20e35326",
+        "filename": "Tilia-v0.1.202-macos-arm64.dmg",
+        "size": 33084995,
+        "sha256": "2f17fe9a58b2f44cbb89948519bfc4c5f092e72b79cb6d7512b51fed6002f8a6",
         "urls": [
           {
             "region": "cn",
             "label": "gitcode",
-            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-macos-arm64.dmg"
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-macos-arm64.dmg"
           },
           {
             "region": "global",
             "label": "github",
-            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-macos-arm64.dmg"
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-macos-arm64.dmg"
           }
         ]
       },
       "portable": {
-        "filename": "Tilia-v0.1.201-macos-arm64.zip",
-        "size": 32290496,
-        "sha256": "d2bcdbcd9ea5744b1ebd33a9c67dc4342bf1af40355957b9eeb3e89745950af9",
+        "filename": "Tilia-v0.1.202-macos-arm64.zip",
+        "size": 31969174,
+        "sha256": "4c0dca774ac68495d059b139de17e55ce9e3eff0a4be2f480d3f4edd8b1ee935",
         "urls": [
           {
             "region": "cn",
             "label": "gitcode",
-            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-macos-arm64.zip"
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-macos-arm64.zip"
           },
           {
             "region": "global",
             "label": "github",
-            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-macos-arm64.zip"
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-macos-arm64.zip"
           }
         ]
       }
     },
     "macos-x64": {
       "installer": {
-        "filename": "Tilia-v0.1.201-macos-x64.dmg",
-        "size": 35591260,
-        "sha256": "974409f0b5fa741c0cd64027911e78d1c7cee3610886a4500c71f918285d0e3c",
+        "filename": "Tilia-v0.1.202-macos-x64.dmg",
+        "size": 35306765,
+        "sha256": "f9f5f55ff1285a8e2d2127a6da906dae40f6b49c40aa41bb74adcbf0c24bb770",
         "urls": [
           {
             "region": "cn",
             "label": "gitcode",
-            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-macos-x64.dmg"
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-macos-x64.dmg"
           },
           {
             "region": "global",
             "label": "github",
-            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-macos-x64.dmg"
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-macos-x64.dmg"
           }
         ]
       },
       "portable": {
-        "filename": "Tilia-v0.1.201-macos-x64.zip",
-        "size": 34504619,
-        "sha256": "7276d595d64d6c53615bffdd00f71e4b27a43aed6855e326f47f58a7e719e1eb",
+        "filename": "Tilia-v0.1.202-macos-x64.zip",
+        "size": 34228110,
+        "sha256": "b2eddc907704bae2faedc805fbc61b44f0dc06355d13f72cd38ad02460e8c6fd",
         "urls": [
           {
             "region": "cn",
             "label": "gitcode",
-            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-macos-x64.zip"
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-macos-x64.zip"
           },
           {
             "region": "global",
             "label": "github",
-            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-macos-x64.zip"
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-macos-x64.zip"
           }
         ]
       }
     },
     "linux-x64": {
       "installer": {
-        "filename": "Tilia-v0.1.201-linux-x64.AppImage",
-        "size": 37480952,
-        "sha256": "f784106564f1a9c66d61dfe7ef2f846d7ae79d4f77b1af90f8111e7403ad3965",
+        "filename": "Tilia-v0.1.202-linux-x64.AppImage",
+        "size": 37079544,
+        "sha256": "52d7f1413a4aeae77339bc24bbe52be9b17350d6e04ecc38a6ec6ddc80f1475e",
         "urls": [
           {
             "region": "cn",
             "label": "gitcode",
-            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-linux-x64.AppImage"
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-linux-x64.AppImage"
           },
           {
             "region": "global",
             "label": "github",
-            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-linux-x64.AppImage"
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-linux-x64.AppImage"
           }
         ]
       },
       "portable": {
-        "filename": "Tilia-v0.1.201-linux-x64.tar.gz",
-        "size": 39753687,
-        "sha256": "b8136b8ffeb7cd4a34a3f5b663e99186d53a1400e3e0971bc5031b2ac9927754",
+        "filename": "Tilia-v0.1.202-linux-x64.tar.gz",
+        "size": 39308651,
+        "sha256": "1eac3df55e947d90624e8aeb50a89faeab1521264e19c970ef30c813fd8ea223",
         "urls": [
           {
             "region": "cn",
             "label": "gitcode",
-            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-linux-x64.tar.gz"
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-linux-x64.tar.gz"
           },
           {
             "region": "global",
             "label": "github",
-            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-linux-x64.tar.gz"
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-linux-x64.tar.gz"
           }
         ]
       }
     },
     "linux-arm64": {
       "installer": {
-        "filename": "Tilia-v0.1.201-linux-arm64.AppImage",
-        "size": 35064328,
-        "sha256": "6818ae28949132d0dc28b634db7b2d03bd72d5ed2ffbd302b7098288558059d2",
+        "filename": "Tilia-v0.1.202-linux-arm64.AppImage",
+        "size": 34777608,
+        "sha256": "cfe3e70c12dd7222d36d900cf6b1d5c6f4fa7ff8efb997fe6213aced0b668f2a",
         "urls": [
           {
             "region": "cn",
             "label": "gitcode",
-            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-linux-arm64.AppImage"
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-linux-arm64.AppImage"
           },
           {
             "region": "global",
             "label": "github",
-            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-linux-arm64.AppImage"
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-linux-arm64.AppImage"
           }
         ]
       },
       "portable": {
-        "filename": "Tilia-v0.1.201-linux-arm64.tar.gz",
-        "size": 37153454,
-        "sha256": "7c153f43b5447ab129c4f9a91de5a57ed5c71fb00cd20bb7f703bb9e4495bcb0",
+        "filename": "Tilia-v0.1.202-linux-arm64.tar.gz",
+        "size": 36853340,
+        "sha256": "30a5d1ab462d6071659d60f46ab5abd9a4d76b767e2e43a552fff01a978b3164",
         "urls": [
           {
             "region": "cn",
             "label": "gitcode",
-            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-linux-arm64.tar.gz"
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-linux-arm64.tar.gz"
           },
           {
             "region": "global",
             "label": "github",
-            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.201/Tilia-v0.1.201-linux-arm64.tar.gz"
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.202/Tilia-v0.1.202-linux-arm64.tar.gz"
           }
         ]
       }
     }
   },
-  "signature": "dBzW2FOaB5q5n9iZHdLUafI3XccO/x9OwXTMJdFVfXKhqck2FNFOuSgGSJEX9ca5oXd0kq9WK1eGsOmdMIkcBw=="
+  "signature": "IRY27LOeez/TTOaBCuOSoStBnrrMJyF+d9dpdIP7FBququAV/ryZsIhreM4sVkNMv3q7MuULfAswHEcRPx11DA=="
 }
