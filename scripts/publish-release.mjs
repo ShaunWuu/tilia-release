@@ -2,12 +2,190 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const RELEASE_ROOT = path.resolve(__dirname, "..");
+
+const PROBE_CONCURRENCY = 6;
+const PROBE_RETRY_DELAYS_MS = [1500, 3500];
+const SECRET_VALUES = new Set();
+let cachedGitProxyUrl;
+
+function resolveUploadConcurrency(fallback) {
+  const raw = process.env.RELEASE_UPLOAD_CONCURRENCY;
+  if (!raw) return fallback;
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+const GITHUB_CONCURRENCY = resolveUploadConcurrency(3);
+const GITCODE_CONCURRENCY = resolveUploadConcurrency(4);
+
+function registerSecret(val) {
+  if (typeof val === "string" && val.length > 0) {
+    SECRET_VALUES.add(val);
+  }
+}
+
+function redactSecrets(text) {
+  let out = String(text ?? "");
+  for (const secret of SECRET_VALUES) {
+    if (secret && out.includes(secret)) {
+      out = out.split(secret).join("***");
+    }
+  }
+  return out;
+}
+
+function formatElapsed(ms) {
+  if (ms < 1000) return `${Math.round(ms)}ms`;
+  return `${(ms / 1000).toFixed(2)}s`;
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function removeFileSafe(filePath) {
+  if (!filePath) return;
+  try {
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+  } catch {
+    // 忽略临时文件清理异常
+  }
+}
+
+function killProcessTree(child) {
+  if (!child || !child.pid || child.exitCode !== null) return;
+  if (process.platform === "win32") {
+    try {
+      const killer = spawn("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
+        stdio: "ignore",
+        windowsHide: true,
+      });
+      killer.unref();
+    } catch {
+      try {
+        child.kill();
+      } catch {
+        // 忽略已退出进程
+      }
+    }
+    return;
+  }
+  try {
+    child.kill("SIGKILL");
+  } catch {
+    // 忽略已退出进程
+  }
+}
+
+function runCommandAsync(
+  cmd,
+  args,
+  { env = process.env, timeoutMs = 0, maxBuffer = 20 * 1024 * 1024 } = {}
+) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(cmd, args, {
+      env,
+      stdio: ["ignore", "pipe", "pipe"],
+      windowsHide: true,
+    });
+    const stdoutChunks = [];
+    const stderrChunks = [];
+    let stdoutLen = 0;
+    let stderrLen = 0;
+    let timedOut = false;
+    let settled = false;
+    let timer = null;
+
+    const finish = (err, result) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      if (err) reject(err);
+      else resolve(result);
+    };
+
+    if (timeoutMs > 0) {
+      timer = setTimeout(() => {
+        timedOut = true;
+        killProcessTree(child);
+        finish(new Error(`${cmd} 执行超时 (${timeoutMs}ms)`));
+      }, timeoutMs);
+    }
+
+    child.stdout.on("data", (chunk) => {
+      if (stdoutLen < maxBuffer) {
+        const slice =
+          chunk.length + stdoutLen > maxBuffer ? chunk.subarray(0, maxBuffer - stdoutLen) : chunk;
+        stdoutChunks.push(slice);
+        stdoutLen += slice.length;
+      }
+    });
+
+    child.stderr.on("data", (chunk) => {
+      if (stderrLen < maxBuffer) {
+        const slice =
+          chunk.length + stderrLen > maxBuffer ? chunk.subarray(0, maxBuffer - stderrLen) : chunk;
+        stderrChunks.push(slice);
+        stderrLen += slice.length;
+      }
+    });
+
+    child.on("error", (err) => {
+      finish(new Error(redactSecrets(err.message || err)));
+    });
+
+    child.on("close", (code, signal) => {
+      if (timedOut) return;
+      const stdoutBuf = Buffer.concat(stdoutChunks);
+      const stderrBuf = Buffer.concat(stderrChunks);
+      const stdout = stdoutBuf.toString("utf8");
+      const stderr = stderrBuf.toString("utf8");
+      if (code === 0) {
+        finish(null, { code, signal, stdoutBuf, stderrBuf, stdout, stderr });
+      } else {
+        const detail = redactSecrets(stderr.trim()).slice(0, 500);
+        const err = new Error(
+          `${cmd} 退出码 ${code ?? signal ?? "unknown"}${detail ? `: ${detail}` : ""}`
+        );
+        err.code = code;
+        err.signal = signal;
+        err.stdoutBuf = stdoutBuf;
+        err.stderrBuf = stderrBuf;
+        finish(err);
+      }
+    });
+  });
+}
+
+async function runWithConcurrency(items, limit, fn) {
+  if (!items.length) return [];
+  const results = new Array(items.length);
+  let nextIndex = 0;
+  let firstError = null;
+  const workerCount = Math.max(1, Math.min(Math.floor(limit) || 1, items.length));
+  const workers = Array.from({ length: workerCount }, async () => {
+    while (!firstError) {
+      const current = nextIndex;
+      nextIndex += 1;
+      if (current >= items.length) break;
+      try {
+        results[current] = await fn(items[current], current);
+      } catch (err) {
+        if (!firstError) firstError = err;
+        break;
+      }
+    }
+  });
+  await Promise.all(workers);
+  if (firstError) throw firstError;
+  return results;
+}
 
 function parseArgs(argv) {
   const opts = {
@@ -74,6 +252,9 @@ function loadEnvFile(envPath) {
       throw new Error(`.env.release 缺少必要配置项: ${required}`);
     }
   }
+  registerSecret(env.GITHUB_TOKEN);
+  registerSecret(env.GITCODE_TOKEN);
+  registerSecret(Buffer.from(`x-access-token:${env.GITHUB_TOKEN}`).toString("base64"));
   return env;
 }
 
@@ -135,11 +316,49 @@ function signManifest(manifest, privateKeyPem, publicKeyBase64) {
   return sig.toString("base64");
 }
 
-function resolveProxyUrl() {
-  return process.env.HTTPS_PROXY || process.env.https_proxy || process.env.HTTP_PROXY || process.env.http_proxy || "";
+function readGitConfigKey(key) {
+  try {
+    return execFileSync("git", ["config", "--get", key], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: 5000,
+    }).trim();
+  } catch {
+    return "";
+  }
 }
 
-function curlRequest({
+function normalizeProxyForCurl(raw) {
+  if (!raw) return "";
+  // 本机代理端口若在 gitconfig 中配置为 https://，curl.exe (Schannel) 对本地代理做 TLS 握手会失败，
+  // 规范为 http:// 以使用标准 HTTP CONNECT 隧道。
+  if (/^https:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/.*)?$/i.test(raw)) {
+    return raw.replace(/^https:\/\//i, "http://");
+  }
+  return raw;
+}
+
+function resolveProxyUrl() {
+  const envProxy =
+    process.env.HTTPS_PROXY ||
+    process.env.https_proxy ||
+    process.env.HTTP_PROXY ||
+    process.env.http_proxy ||
+    process.env.ALL_PROXY ||
+    process.env.all_proxy ||
+    "";
+  if (envProxy) {
+    return envProxy.trim();
+  }
+  if (cachedGitProxyUrl === undefined) {
+    const httpProxy = readGitConfigKey("http.proxy");
+    const httpsProxy = readGitConfigKey("https.proxy");
+    cachedGitProxyUrl = normalizeProxyForCurl(httpProxy || httpsProxy);
+  }
+  return cachedGitProxyUrl;
+}
+
+async function curlRequest({
   url,
   method = "GET",
   headers = {},
@@ -160,7 +379,7 @@ function curlRequest({
     args.push("--noproxy", "*");
   }
 
-  const stamp = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const stamp = `${process.pid}-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
   const tmpCfg = path.join(RELEASE_ROOT, `.tmp-curl-cfg-${stamp}.txt`);
   const cfgLines = [];
   for (const [k, v] of Object.entries(headers)) {
@@ -190,11 +409,11 @@ function curlRequest({
     let lastErr = null;
     for (let attempt = 1; attempt <= 3; attempt += 1) {
       try {
-        const out = execFileSync("curl.exe", args, {
-          encoding: "buffer",
+        const res = await runCommandAsync("curl.exe", args, {
+          timeoutMs: (maxTime + 15) * 1000,
           maxBuffer: 20 * 1024 * 1024,
         });
-        const textAll = out.toString("utf8");
+        const textAll = res.stdout;
         const idx = textAll.lastIndexOf(`\n${marker}`);
         const bodyText = idx >= 0 ? textAll.slice(0, idx) : textAll;
         const metaRaw = idx >= 0 ? textAll.slice(idx + marker.length + 1).trim() : "0||";
@@ -210,30 +429,30 @@ function curlRequest({
       } catch (err) {
         lastErr = err;
         if (attempt < 3) {
-          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, attempt * 1500);
+          await sleep(attempt * 1500);
         }
       }
     }
-    throw new Error(`请求失败 (${method} ${url}): ${lastErr?.message || "unknown error"}`);
+    throw new Error(`请求失败 (${method} ${redactSecrets(url)}): ${redactSecrets(lastErr?.message || "unknown error")}`);
   } finally {
-    if (fs.existsSync(tmpCfg)) fs.unlinkSync(tmpCfg);
-    if (tmpJson && fs.existsSync(tmpJson)) fs.unlinkSync(tmpJson);
+    removeFileSafe(tmpCfg);
+    removeFileSafe(tmpJson);
   }
 }
 
-function ensureGitHubRelease(repo, token, tag, version, notes) {
+async function ensureGitHubRelease(repo, token, tag, version, notes) {
   const headers = {
     Authorization: `Bearer ${token}`,
     Accept: "application/vnd.github+json",
     "User-Agent": "tilia-release-publisher",
   };
-  const existing = curlRequest({
+  const existing = await curlRequest({
     url: `https://api.github.com/repos/${repo}/releases/tags/${tag}`,
     headers,
     maxTime: 30,
   });
   if (existing.status === 404) {
-    const created = curlRequest({
+    const created = await curlRequest({
       url: `https://api.github.com/repos/${repo}/releases`,
       method: "POST",
       headers: { ...headers, "Content-Type": "application/json" },
@@ -248,17 +467,17 @@ function ensureGitHubRelease(repo, token, tag, version, notes) {
       maxTime: 30,
     });
     if (!created.ok) {
-      throw new Error(`GitHub 创建 Release 失败 (${created.status}): ${created.text}`);
+      throw new Error(`GitHub 创建 Release 失败 (${created.status}): ${redactSecrets(created.text)}`);
     }
     return created.json;
   }
   if (!existing.ok) {
-    throw new Error(`GitHub 查询 Release 失败 (${existing.status}): ${existing.text}`);
+    throw new Error(`GitHub 查询 Release 失败 (${existing.status}): ${redactSecrets(existing.text)}`);
   }
   return existing.json;
 }
 
-function uploadGitHubAsset(repo, token, release, fileName, filePath, contentType, skipIfSameSize = true) {
+async function uploadGitHubAsset(repo, token, release, fileName, filePath, contentType, skipIfSameSize = true) {
   const headers = {
     Authorization: `Bearer ${token}`,
     Accept: "application/vnd.github+json",
@@ -268,10 +487,10 @@ function uploadGitHubAsset(repo, token, release, fileName, filePath, contentType
   for (const a of release.assets || []) {
     if (a.name === fileName) {
       if (skipIfSameSize && a.state === "uploaded" && a.size === localSize && a.browser_download_url) {
-        console.log(`  -> GitHub 已存在同尺寸附件，跳过重传: ${fileName}`);
+        console.log(`  [SKIP] GitHub 已存在同尺寸附件，跳过重传: ${fileName}`);
         return a.browser_download_url;
       }
-      const del = curlRequest({
+      const del = await curlRequest({
         url: `https://api.github.com/repos/${repo}/releases/assets/${a.id}`,
         method: "DELETE",
         headers,
@@ -285,7 +504,7 @@ function uploadGitHubAsset(repo, token, release, fileName, filePath, contentType
   const uploadBase = release.upload_url.replace(/\{.*$/, "");
   const uploadUrl = `${uploadBase}?name=${encodeURIComponent(fileName)}`;
   console.log(`  -> 正在上传至 GitHub: ${fileName}`);
-  const up = curlRequest({
+  const up = await curlRequest({
     url: uploadUrl,
     method: "POST",
     headers: {
@@ -296,19 +515,19 @@ function uploadGitHubAsset(repo, token, release, fileName, filePath, contentType
     maxTime: 300,
   });
   if (!up.ok || !up.json?.browser_download_url) {
-    throw new Error(`GitHub 上传 ${fileName} 失败 (${up.status}): ${up.text}`);
+    throw new Error(`GitHub 上传 ${fileName} 失败 (${up.status}): ${redactSecrets(up.text)}`);
   }
   return up.json.browser_download_url;
 }
 
-function ensureGitCodeRelease(repo, token, tag, name, notes, recreate = false) {
+async function ensureGitCodeRelease(repo, token, tag, name, notes, recreate = false) {
   const base = `https://api.gitcode.com/api/v5/repos/${repo}`;
   const authHeaders = {
     Authorization: `Bearer ${token}`,
     "User-Agent": "tilia-release-publisher",
   };
   if (recreate) {
-    curlRequest({
+    await curlRequest({
       url: `${base}/tags/${encodeURIComponent(tag)}`,
       method: "DELETE",
       headers: authHeaders,
@@ -316,7 +535,7 @@ function ensureGitCodeRelease(repo, token, tag, name, notes, recreate = false) {
       maxTime: 30,
     });
   }
-  const existing = curlRequest({
+  const existing = await curlRequest({
     url: `${base}/releases/tags/${encodeURIComponent(tag)}`,
     headers: authHeaders,
     useProxy: false,
@@ -325,7 +544,7 @@ function ensureGitCodeRelease(repo, token, tag, name, notes, recreate = false) {
   if (existing.ok && existing.json?.tag_name) {
     return existing.json;
   }
-  const created = curlRequest({
+  const created = await curlRequest({
     url: `${base}/releases`,
     method: "POST",
     headers: { ...authHeaders, "Content-Type": "application/json" },
@@ -340,22 +559,43 @@ function ensureGitCodeRelease(repo, token, tag, name, notes, recreate = false) {
     maxTime: 30,
   });
   if (!created.ok) {
-    throw new Error(`GitCode 创建 Release (${tag}) 失败 (${created.status}): ${created.text}`);
+    throw new Error(`GitCode 创建 Release (${tag}) 失败 (${created.status}): ${redactSecrets(created.text)}`);
   }
   return created.json;
 }
 
-function uploadGitCodeAsset(repo, token, tag, release, fileName, filePath) {
+async function uploadGitCodeAsset(
+  repo,
+  token,
+  tag,
+  release,
+  fileName,
+  filePath,
+  { skipIfSameSize = true, forceUpload = false, expectedSize = null, expectedSha256 = null } = {}
+) {
   const base = `https://api.gitcode.com/api/v5/repos/${repo}`;
   const authHeaders = {
     Authorization: `Bearer ${token}`,
     "User-Agent": "tilia-release-publisher",
   };
+  const publicUrl = `https://gitcode.com/${repo}/releases/download/${tag}/${encodeURIComponent(fileName)}`;
   const existing = (release.assets || []).find(
     (a) => a.name === fileName && a.type !== "source" && a.id
   );
+  if (existing && !forceUpload && skipIfSameSize) {
+    const localSize = expectedSize ?? fs.statSync(filePath).size;
+    const digestMatch =
+      Boolean(expectedSha256) &&
+      typeof existing.digest === "string" &&
+      existing.digest.toLowerCase() === `sha256:${expectedSha256.toLowerCase()}`;
+    const sizeMatch = typeof existing.size === "number" && existing.size === localSize;
+    if (digestMatch || sizeMatch) {
+      console.log(`  [SKIP] GitCode 已存在相同附件，跳过重传: ${fileName} (${digestMatch ? "sha256 匹配" : `size=${localSize} 匹配`})`);
+      return publicUrl;
+    }
+  }
   if (existing) {
-    curlRequest({
+    await curlRequest({
       url: `${base}/releases/${encodeURIComponent(tag)}/attach_files/${existing.id}`,
       method: "DELETE",
       headers: authHeaders,
@@ -363,17 +603,17 @@ function uploadGitCodeAsset(repo, token, tag, release, fileName, filePath) {
       maxTime: 30,
     });
   }
-  const upInfo = curlRequest({
+  const upInfo = await curlRequest({
     url: `${base}/releases/${encodeURIComponent(tag)}/upload_url?file_name=${encodeURIComponent(fileName)}`,
     headers: authHeaders,
     useProxy: false,
     maxTime: 30,
   });
   if (!upInfo.ok || !upInfo.json?.url) {
-    throw new Error(`GitCode 获取 ${fileName} upload_url 失败 (${upInfo.status}): ${upInfo.text}`);
+    throw new Error(`GitCode 获取 ${fileName} upload_url 失败 (${upInfo.status}): ${redactSecrets(upInfo.text)}`);
   }
   console.log(`  -> 正在上传至 GitCode: ${fileName}`);
-  const putRes = curlRequest({
+  const putRes = await curlRequest({
     url: upInfo.json.url,
     method: "PUT",
     headers: upInfo.json.headers || {},
@@ -383,62 +623,77 @@ function uploadGitCodeAsset(repo, token, tag, release, fileName, filePath) {
     maxTime: 300,
   });
   if (!putRes.ok) {
-    throw new Error(`GitCode 上传 ${fileName} 失败 (${putRes.status}): ${putRes.text}`);
+    throw new Error(`GitCode 上传 ${fileName} 失败 (${putRes.status}): ${redactSecrets(putRes.text)}`);
   }
-  return `https://gitcode.com/${repo}/releases/download/${tag}/${encodeURIComponent(fileName)}`;
+  return publicUrl;
 }
 
-function probeBinaryDownload(url, expectedMagicHex, useProxy) {
-  const tmpProbe = path.join(RELEASE_ROOT, `.tmp-probe-${process.pid}-${Date.now()}.bin`);
-  const args = [
-    "-sS",
-    "-L",
-    "--ssl-no-revoke",
-    "--connect-timeout",
-    "15",
-    "--max-time",
-    "30",
-    "-H",
-    "User-Agent: Tilia-Release-Probe/1.0",
-    "-r",
-    "0-63",
-    "-o",
-    tmpProbe,
-    "-w",
-    "%{http_code}|%{content_type}|%{url_effective}",
-  ];
-  const proxyUrl = useProxy ? resolveProxyUrl() : "";
-  if (proxyUrl) {
-    args.push("--proxy", proxyUrl);
-  } else if (!useProxy) {
-    args.push("--noproxy", "*");
-  }
-  args.push(url);
-  try {
-    const metaRaw = execFileSync("curl.exe", args, { encoding: "utf8" }).trim();
-    const [codeStr, ctRaw = "", finalUrl = url] = metaRaw.split("|");
-    const status = Number(codeStr) || 0;
-    const ct = ctRaw.toLowerCase();
-    const buf = fs.existsSync(tmpProbe) ? fs.readFileSync(tmpProbe) : Buffer.alloc(0);
-    const okStatus = status === 200 || status === 206;
-    const notHtml = !ct.includes("text/html");
-    const magic = expectedMagicHex ? buf.subarray(0, expectedMagicHex.length / 2).toString("hex") : "";
-    const magicOk = expectedMagicHex ? magic === expectedMagicHex : buf.length >= 16;
-    if (!okStatus || !notHtml || !magicOk) {
-      throw new Error(
-        `无登录下载探活失败: ${url} -> status=${status}, content-type=${ct}, len=${buf.length}, magic=${magic}`
-      );
+async function probeBinaryDownload(url, expectedMagicHex, useProxy) {
+  const maxAttempts = PROBE_RETRY_DELAYS_MS.length + 1;
+  let lastErr = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const tmpProbe = path.join(
+      RELEASE_ROOT,
+      `.tmp-probe-${process.pid}-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.bin`
+    );
+    const args = [
+      "-sS",
+      "-L",
+      "--ssl-no-revoke",
+      "--connect-timeout",
+      "15",
+      "--max-time",
+      "30",
+      "-H",
+      "User-Agent: Tilia-Release-Probe/1.0",
+      "-r",
+      "0-63",
+      "-o",
+      tmpProbe,
+      "-w",
+      "%{http_code}|%{content_type}|%{url_effective}",
+    ];
+    const proxyUrl = useProxy ? resolveProxyUrl() : "";
+    if (proxyUrl) {
+      args.push("--proxy", proxyUrl);
+    } else if (!useProxy) {
+      args.push("--noproxy", "*");
     }
-    return { status, finalUrl, contentType: ct };
-  } finally {
-    if (fs.existsSync(tmpProbe)) {
-      fs.unlinkSync(tmpProbe);
+    args.push(url);
+    try {
+      const res = await runCommandAsync("curl.exe", args, {
+        timeoutMs: 45000,
+        maxBuffer: 1024 * 1024,
+      });
+      const metaRaw = res.stdout.trim();
+      const [codeStr, ctRaw = "", finalUrl = url] = metaRaw.split("|");
+      const status = Number(codeStr) || 0;
+      const ct = ctRaw.toLowerCase();
+      const buf = fs.existsSync(tmpProbe) ? fs.readFileSync(tmpProbe) : Buffer.alloc(0);
+      const okStatus = status === 200 || status === 206;
+      const notHtml = !ct.includes("text/html");
+      const magic = expectedMagicHex ? buf.subarray(0, expectedMagicHex.length / 2).toString("hex") : "";
+      const magicOk = expectedMagicHex ? magic === expectedMagicHex : buf.length >= 16;
+      if (!okStatus || !notHtml || !magicOk) {
+        throw new Error(
+          `无登录下载探活失败: ${url} -> status=${status}, content-type=${ct}, len=${buf.length}, magic=${magic}`
+        );
+      }
+      return { status, finalUrl, contentType: ct };
+    } catch (err) {
+      lastErr = err;
+      if (attempt < maxAttempts) {
+        await sleep(PROBE_RETRY_DELAYS_MS[attempt - 1]);
+      }
+    } finally {
+      removeFileSafe(tmpProbe);
     }
   }
+  throw lastErr || new Error(`无登录下载探活失败: ${url}`);
 }
 
-function probeJsonEndpoint(url, useProxy) {
-  const res = curlRequest({
+async function probeJsonEndpoint(url, useProxy) {
+  const res = await curlRequest({
     url,
     headers: { "User-Agent": "Tilia-Release-Probe/1.0" },
     useProxy,
@@ -451,8 +706,8 @@ function probeJsonEndpoint(url, useProxy) {
   return res.json.version;
 }
 
-function probeReleasesEndpoint(url, useProxy) {
-  const res = curlRequest({
+async function probeReleasesEndpoint(url, useProxy) {
+  const res = await curlRequest({
     url,
     headers: { "User-Agent": "Tilia-Release-Probe/1.0" },
     useProxy,
@@ -486,12 +741,13 @@ async function main() {
 
   if (opts.syncOnly) {
     // 仅同步已签发的清单：不重传安装包，不重新签发
-    syncManifests(
+    await syncManifests(
       env,
       `v${opts.version}`,
       null,
       path.join(RELEASE_ROOT, "latest.json"),
-      path.join(RELEASE_ROOT, "releases.json")
+      path.join(RELEASE_ROOT, "releases.json"),
+      { syncOnly: true }
     );
     return;
   }
@@ -656,47 +912,87 @@ async function main() {
 
   let ghRelease = null;
   if (!opts.dryRun) {
-    console.log("==> 1/5 上传 GitHub Release...");
-    ghRelease = ensureGitHubRelease(env.GITHUB_REPO, env.GITHUB_TOKEN, tag, opts.version, opts.notes);
-    for (const item of allUploadAssets) {
-      item.ghUrl = uploadGitHubAsset(
-        env.GITHUB_REPO,
-        env.GITHUB_TOKEN,
-        ghRelease,
-        item.filename,
-        item.filePath,
-        item.contentType,
-        !opts.forceUpload
-      );
-    }
-
-    console.log("==> 2/5 上传 GitCode Release...");
-    const gcRelease = ensureGitCodeRelease(
-      env.GITCODE_REPO,
-      env.GITCODE_TOKEN,
-      tag,
-      `Tilia ${tag}`,
-      opts.notes,
-      false
+    const uploadStart = Date.now();
+    console.log(
+      `==> 1-2/5 并行上传 GitHub (并发 ${GITHUB_CONCURRENCY}) 与 GitCode (并发 ${GITCODE_CONCURRENCY}) Release（共 ${allUploadAssets.length} 个附件）...`
     );
-    for (const item of allUploadAssets) {
-      item.gcUrl = uploadGitCodeAsset(
+
+    const githubLane = async () => {
+      const t0 = Date.now();
+      const release = await ensureGitHubRelease(env.GITHUB_REPO, env.GITHUB_TOKEN, tag, opts.version, opts.notes);
+      let done = 0;
+      await runWithConcurrency(allUploadAssets, GITHUB_CONCURRENCY, async (item) => {
+        const f0 = Date.now();
+        item.ghUrl = await uploadGitHubAsset(
+          env.GITHUB_REPO,
+          env.GITHUB_TOKEN,
+          release,
+          item.filename,
+          item.filePath,
+          item.contentType,
+          !opts.forceUpload
+        );
+        done += 1;
+        console.log(`  [GH ${done}/${allUploadAssets.length}] ${item.filename} (${formatElapsed(Date.now() - f0)})`);
+      });
+      console.log(`  [GH 阶段完成] 耗时 ${formatElapsed(Date.now() - t0)}`);
+      return release;
+    };
+
+    const gitcodeLane = async () => {
+      const t0 = Date.now();
+      const release = await ensureGitCodeRelease(
         env.GITCODE_REPO,
         env.GITCODE_TOKEN,
         tag,
-        gcRelease,
-        item.filename,
-        item.filePath
+        `Tilia ${tag}`,
+        opts.notes,
+        false
       );
-    }
+      let done = 0;
+      await runWithConcurrency(allUploadAssets, GITCODE_CONCURRENCY, async (item) => {
+        const f0 = Date.now();
+        item.gcUrl = await uploadGitCodeAsset(
+          env.GITCODE_REPO,
+          env.GITCODE_TOKEN,
+          tag,
+          release,
+          item.filename,
+          item.filePath,
+          {
+            skipIfSameSize: !opts.forceUpload,
+            forceUpload: opts.forceUpload,
+            expectedSize: item.size,
+            expectedSha256: item.sha256,
+          }
+        );
+        done += 1;
+        console.log(`  [GC ${done}/${allUploadAssets.length}] ${item.filename} (${formatElapsed(Date.now() - f0)})`);
+      });
+      console.log(`  [GC 阶段完成] 耗时 ${formatElapsed(Date.now() - t0)}`);
+      return release;
+    };
 
-    console.log("==> 3/5 无登录直链探活校验...");
+    [ghRelease] = await Promise.all([githubLane(), gitcodeLane()]);
+    console.log(`  [上传阶段总计] 双源并行上传完成，耗时 ${formatElapsed(Date.now() - uploadStart)}`);
+
+    const probeStart = Date.now();
+    const probeTasks = [];
     for (const item of allUploadAssets) {
-      probeBinaryDownload(item.gcUrl, item.magicHex, false);
-      console.log(`  [OK] GitCode (${item.platform}/${item.kind}): ${item.gcUrl}`);
-      probeBinaryDownload(item.ghUrl, item.magicHex, true);
-      console.log(`  [OK] GitHub (${item.platform}/${item.kind}): ${item.ghUrl}`);
+      probeTasks.push({ label: "GitCode", item, url: item.gcUrl, useProxy: false });
+      probeTasks.push({ label: "GitHub", item, url: item.ghUrl, useProxy: true });
     }
+    console.log(`==> 3/5 无登录直链探活校验（共 ${probeTasks.length} 条，并发 ${PROBE_CONCURRENCY}）...`);
+    let probeDone = 0;
+    await runWithConcurrency(probeTasks, PROBE_CONCURRENCY, async (task) => {
+      const p0 = Date.now();
+      await probeBinaryDownload(task.url, task.item.magicHex, task.useProxy);
+      probeDone += 1;
+      console.log(
+        `  [OK ${probeDone}/${probeTasks.length}] ${task.label} (${task.item.platform}/${task.item.kind}, ${formatElapsed(Date.now() - p0)}): ${task.url}`
+      );
+    });
+    console.log(`  [探活阶段总计] 耗时 ${formatElapsed(Date.now() - probeStart)}`);
   }
 
   const pubDate = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
@@ -745,38 +1041,55 @@ async function main() {
   console.log("==> 4/5 已生成并签发 latest.json 与 releases.json（含自验通过）");
 
   if (!opts.dryRun && !opts.skipPush) {
-    syncManifests(env, tag, ghRelease, latestPath, releasesPath);
+    await syncManifests(env, tag, ghRelease, latestPath, releasesPath, { syncOnly: false });
   }
+}
+
+async function runGitLogged(args, { env = process.env, timeoutMs = 0 } = {}) {
+  const res = await runCommandAsync("git", args, { env, timeoutMs, maxBuffer: 4 * 1024 * 1024 });
+  const out = redactSecrets(res.stdout).trim();
+  const err = redactSecrets(res.stderr).trim();
+  if (out) console.log(out);
+  if (err) console.log(err);
+  return res;
 }
 
 /**
  * 同步仓库与清单附件。顺序：GitCode（国内主源，必须成功）优先，GitHub 尽力而为（失败仅告警）。
  */
-function syncManifests(env, tag, ghReleaseIn, latestPath, releasesPath) {
+async function syncManifests(env, tag, ghReleaseIn, latestPath, releasesPath, { syncOnly = false } = {}) {
+  const syncStart = Date.now();
   console.log("==> 5/5 同步仓库与清单附件（GitCode 优先）...");
   const manifest = JSON.parse(fs.readFileSync(latestPath, "utf8"));
   const warnings = [];
 
-  execFileSync(
+  const filesToStage = syncOnly
+    ? ["latest.json", "releases.json", "public/latest.json", "public/releases.json"]
+    : ["latest.json", "releases.json", "public/latest.json", "public/releases.json", "scripts/publish-release.mjs", "README.md"];
+  await runGitLogged(["-C", RELEASE_ROOT, "add", ...filesToStage], { timeoutMs: 30000 });
+  const stagedRes = await runCommandAsync(
     "git",
-    ["-C", RELEASE_ROOT, "add", "latest.json", "releases.json", "public/latest.json", "public/releases.json", "scripts/publish-release.mjs", "README.md"],
-    { stdio: "inherit" }
+    ["-C", RELEASE_ROOT, "diff", "--cached", "--name-only"],
+    { timeoutMs: 15000 }
   );
-  const statusOut = execFileSync("git", ["-C", RELEASE_ROOT, "status", "--porcelain", "--untracked-files=no"], {
-    encoding: "utf8",
-  }).trim();
-  if (statusOut) {
-    execFileSync("git", ["-C", RELEASE_ROOT, "commit", "-m", `chore(release): publish ${tag}`], {
-      stdio: "inherit",
+  if (stagedRes.stdout.trim()) {
+    await runGitLogged(["-C", RELEASE_ROOT, "commit", "-m", `chore(release): publish ${tag}`], {
+      timeoutMs: 30000,
     });
   }
 
   // 1) GitCode：直连推送 + 滚动 latest Release 附件（国内客户端与官网服务器的主源）
-  execFileSync("git", ["-C", RELEASE_ROOT, "-c", "http.proxy=", "push", "gitcode", "main"], {
-    stdio: "inherit",
-    timeout: 180000,
+  const gcStart = Date.now();
+  const gcGitEnv = {
+    ...process.env,
+    GIT_TERMINAL_PROMPT: "0",
+    GCM_INTERACTIVE: "never",
+  };
+  await runGitLogged(["-C", RELEASE_ROOT, "-c", "http.proxy=", "push", "gitcode", "main"], {
+    env: gcGitEnv,
+    timeoutMs: 180000,
   });
-  const gcLatestRel = ensureGitCodeRelease(
+  const gcLatestRel = await ensureGitCodeRelease(
     env.GITCODE_REPO,
     env.GITCODE_TOKEN,
     "latest",
@@ -784,53 +1097,86 @@ function syncManifests(env, tag, ghReleaseIn, latestPath, releasesPath) {
     `Latest manifest pointer (${tag})`,
     true
   );
-  const gcLatestUrl = uploadGitCodeAsset(
-    env.GITCODE_REPO,
-    env.GITCODE_TOKEN,
-    "latest",
-    gcLatestRel,
-    "latest.json",
-    latestPath
-  );
-  const gcReleasesUrl = uploadGitCodeAsset(
-    env.GITCODE_REPO,
-    env.GITCODE_TOKEN,
-    "latest",
-    gcLatestRel,
-    "releases.json",
-    releasesPath
-  );
-  const gcVer = probeJsonEndpoint(gcLatestUrl, false);
+  const [gcLatestUrl, gcReleasesUrl] = await Promise.all([
+    uploadGitCodeAsset(
+      env.GITCODE_REPO,
+      env.GITCODE_TOKEN,
+      "latest",
+      gcLatestRel,
+      "latest.json",
+      latestPath,
+      { skipIfSameSize: false }
+    ),
+    uploadGitCodeAsset(
+      env.GITCODE_REPO,
+      env.GITCODE_TOKEN,
+      "latest",
+      gcLatestRel,
+      "releases.json",
+      releasesPath,
+      { skipIfSameSize: false }
+    ),
+  ]);
+  const [gcVer, relVer] = await Promise.all([
+    probeJsonEndpoint(gcLatestUrl, false),
+    probeReleasesEndpoint(gcReleasesUrl, false),
+  ]);
   console.log(`  [OK] 清单可达 (${gcVer}): ${gcLatestUrl}`);
-  const relVer = probeReleasesEndpoint(gcReleasesUrl, false);
   console.log(`  [OK] 历史清单可达 (最新 ${relVer}): ${gcReleasesUrl}`);
+  console.log(`  [GC 同步完成] 耗时 ${formatElapsed(Date.now() - gcStart)}`);
 
   // 2) GitHub：尽力而为，网络抖动不影响国内主链路
+  const ghStart = Date.now();
   try {
-    const ghGitArgs = ["-C", RELEASE_ROOT, "-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=40", "-c", "http.version=HTTP/1.1"];
+    const ghBasicAuth = Buffer.from(`x-access-token:${env.GITHUB_TOKEN}`).toString("base64");
+    registerSecret(ghBasicAuth);
+    const ghGitEnv = {
+      ...process.env,
+      GIT_TERMINAL_PROMPT: "0",
+      GCM_INTERACTIVE: "never",
+      GIT_CONFIG_COUNT: "1",
+      GIT_CONFIG_KEY_0: "http.https://github.com/.extraHeader",
+      GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${ghBasicAuth}`,
+    };
+    const ghGitArgs = [
+      "-C",
+      RELEASE_ROOT,
+      "-c",
+      "credential.helper=",
+      "-c",
+      "http.lowSpeedLimit=1000",
+      "-c",
+      "http.lowSpeedTime=40",
+      "-c",
+      "http.version=HTTP/1.1",
+    ];
     const proxyUrl = resolveProxyUrl();
     if (proxyUrl) {
       ghGitArgs.push("-c", `http.proxy=${proxyUrl}`, "-c", `https.proxy=${proxyUrl}`);
     }
     ghGitArgs.push("push", "origin", "main");
-    execFileSync("git", ghGitArgs, { stdio: "inherit", timeout: 180000 });
+    await runGitLogged(ghGitArgs, { env: ghGitEnv, timeoutMs: 45000 });
     const ghRelease =
       ghReleaseIn ||
-      ensureGitHubRelease(env.GITHUB_REPO, env.GITHUB_TOKEN, tag, manifest.version, manifest.notes);
-    uploadGitHubAsset(env.GITHUB_REPO, env.GITHUB_TOKEN, ghRelease, "latest.json", latestPath, "application/json", false);
-    uploadGitHubAsset(env.GITHUB_REPO, env.GITHUB_TOKEN, ghRelease, "releases.json", releasesPath, "application/json", false);
+      (await ensureGitHubRelease(env.GITHUB_REPO, env.GITHUB_TOKEN, tag, manifest.version, manifest.notes));
+    await Promise.all([
+      uploadGitHubAsset(env.GITHUB_REPO, env.GITHUB_TOKEN, ghRelease, "latest.json", latestPath, "application/json", false),
+      uploadGitHubAsset(env.GITHUB_REPO, env.GITHUB_TOKEN, ghRelease, "releases.json", releasesPath, "application/json", false),
+    ]);
     const endpoints = [
       `https://raw.githubusercontent.com/${env.GITHUB_REPO}/main/latest.json`,
       `https://github.com/${env.GITHUB_REPO}/releases/latest/download/latest.json`,
     ];
-    for (const url of endpoints) {
-      const ver = probeJsonEndpoint(url, true);
-      console.log(`  [OK] 清单可达 (${ver}): ${url}`);
-    }
+    const versions = await Promise.all(endpoints.map((url) => probeJsonEndpoint(url, true)));
+    endpoints.forEach((url, idx) => {
+      console.log(`  [OK] 清单可达 (${versions[idx]}): ${url}`);
+    });
+    console.log(`  [GH 同步完成] 耗时 ${formatElapsed(Date.now() - ghStart)}`);
   } catch (err) {
-    warnings.push(`GitHub 同步未完成: ${String(err.message || err).split("\n")[0]}`);
+    warnings.push(`GitHub 同步未完成 (${formatElapsed(Date.now() - ghStart)}): ${redactSecrets(String(err.message || err).split("\n")[0])}`);
   }
 
+  console.log(`  [同步总计] 耗时 ${formatElapsed(Date.now() - syncStart)}`);
   if (warnings.length) {
     for (const w of warnings) console.warn(`  [WARN] ${w}`);
     console.warn(`发布完成（含告警，GitCode 主源已就绪，可稍后用 --sync-only 补齐 GitHub）: ${tag}`);
@@ -841,6 +1187,6 @@ function syncManifests(env, tag, ghReleaseIn, latestPath, releasesPath) {
 }
 
 main().catch((err) => {
-  console.error("发布失败:", err);
+  console.error("发布失败:", redactSecrets(err?.stack || err?.message || err));
   process.exit(1);
 });
