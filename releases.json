@@ -1,5 +1,120 @@
 [
   {
+    "version": "0.1.207",
+    "pub_date": "2026-12-25T04:02:09Z",
+    "notes": "统一全部设置项为无边框同心胶囊风格并优化外观主题为每行 3 列；修复框选行内代码块选区被遮挡、全局禁止半透明菜单、Git 面板分支与变更栏宽度拖动、左栏搜索选项样式、Ctrl+F 展开收起替换跳动及 CSV 查看列菜单滚动高亮跟随问题。",
+    "platforms": {
+      "windows-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.207-windows-x64-setup.exe",
+          "size": 22800029,
+          "sha256": "fd27245831871b7b2e0ba5d36dafcd28cb03fcf552b9d915d9e0f60b23a7a600",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-windows-x64-setup.exe"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-windows-x64-setup.exe"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.207-windows-x64-portable.zip",
+          "size": 25517970,
+          "sha256": "3b1fcd4be5160859cbdbff4f7dd5a4c3a6c75f148011d09c531511e9b48fb3ef",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-windows-x64-portable.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-windows-x64-portable.zip"
+            }
+          ]
+        }
+      },
+      "macos-arm64": {
+        "installer": {
+          "filename": "Tilia-v0.1.207-macos-arm64.dmg",
+          "size": 25082833,
+          "sha256": "cf58594a6529e7fd03d4d7bb592b6755c602064719c03f270da535574845c85d",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-macos-arm64.dmg"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-macos-arm64.dmg"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.207-macos-arm64.zip",
+          "size": 24694471,
+          "sha256": "adea803f3fc679be3fd00a905f0c6d4213fe7c28cc9f983a6dcc7b13adf767fb",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-macos-arm64.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-macos-arm64.zip"
+            }
+          ]
+        }
+      },
+      "macos-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.207-macos-x64.dmg",
+          "size": 27593652,
+          "sha256": "645fc2a7e0b96ebdc68ab1d714d22bd2075ddf2f9115ee255222747c47fdaf92",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-macos-x64.dmg"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-macos-x64.dmg"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.207-macos-x64.zip",
+          "size": 27119841,
+          "sha256": "cf53742dd96e2b4412f125e3cb716f587251c710a36748b06b05163e2a64c099",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-macos-x64.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-macos-x64.zip"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     "version": "0.1.206",
     "pub_date": "2026-12-25T00:02:39Z",
     "notes": "支持 CSV 表格原位编辑与 SQL 查询、Git 自动同步，并修复本地与远端分支树展开箭头对齐",
