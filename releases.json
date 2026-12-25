@@ -1,7 +1,7 @@
 [
   {
     "version": "0.1.206",
-    "pub_date": "2026-12-24T18:33:46Z",
+    "pub_date": "2026-12-25T00:02:39Z",
     "notes": "支持 CSV 表格原位编辑与 SQL 查询、Git 自动同步，并修复本地与远端分支树展开箭头对齐",
     "platforms": {
       "windows-x64": {
@@ -108,6 +108,78 @@
               "region": "global",
               "label": "github",
               "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.206/Tilia-v0.1.206-macos-x64.zip"
+            }
+          ]
+        }
+      },
+      "linux-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.206-linux-x64.AppImage",
+          "size": 31611384,
+          "sha256": "237fe4dccc38c279fb2cad0dfc7d7bf0d7d043b3b9e49fef1ac59d727b9225ab",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.206/Tilia-v0.1.206-linux-x64.AppImage"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.206/Tilia-v0.1.206-linux-x64.AppImage"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.206-linux-x64.tar.gz",
+          "size": 33237718,
+          "sha256": "7ce7b3df3872131355ef6eb28a9d105e51c544442d2f26cecf85b087ad3bff19",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.206/Tilia-v0.1.206-linux-x64.tar.gz"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.206/Tilia-v0.1.206-linux-x64.tar.gz"
+            }
+          ]
+        }
+      },
+      "linux-arm64": {
+        "installer": {
+          "filename": "Tilia-v0.1.206-linux-arm64.AppImage",
+          "size": 30185992,
+          "sha256": "6d36047e32ebf9642cc72b53f6fc255ef553ac5ba4a5e47fd31805114743a943",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.206/Tilia-v0.1.206-linux-arm64.AppImage"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.206/Tilia-v0.1.206-linux-arm64.AppImage"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.206-linux-arm64.tar.gz",
+          "size": 31628497,
+          "sha256": "cf01c9b2ebdb8b6e137bc6366fb2456afc091bc32d013ebf30f61b0f0d2af250",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.206/Tilia-v0.1.206-linux-arm64.tar.gz"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.206/Tilia-v0.1.206-linux-arm64.tar.gz"
             }
           ]
         }
