@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "version": "0.1.207",
-  "pub_date": "2026-12-25T04:02:09Z",
+  "pub_date": "2026-12-25T05:27:28Z",
   "notes": "统一全部设置项为无边框同心胶囊风格并优化外观主题为每行 3 列；修复框选行内代码块选区被遮挡、全局禁止半透明菜单、Git 面板分支与变更栏宽度拖动、左栏搜索选项样式、Ctrl+F 展开收起替换跳动及 CSV 查看列菜单滚动高亮跟随问题。",
   "platforms": {
     "windows-x64": {
@@ -111,7 +111,79 @@
           }
         ]
       }
+    },
+    "linux-x64": {
+      "installer": {
+        "filename": "Tilia-v0.1.207-linux-x64.AppImage",
+        "size": 31635960,
+        "sha256": "d43464695c81e48c6f3b49dd3718efdd5ba5c7f588708ef6d3cb5eebf7f1f0ca",
+        "urls": [
+          {
+            "region": "cn",
+            "label": "gitcode",
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-linux-x64.AppImage"
+          },
+          {
+            "region": "global",
+            "label": "github",
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-linux-x64.AppImage"
+          }
+        ]
+      },
+      "portable": {
+        "filename": "Tilia-v0.1.207-linux-x64.tar.gz",
+        "size": 33281173,
+        "sha256": "0a70fdc16d294a17c661d74be0a718be6f087361c064961910af4cf95ceb9a42",
+        "urls": [
+          {
+            "region": "cn",
+            "label": "gitcode",
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-linux-x64.tar.gz"
+          },
+          {
+            "region": "global",
+            "label": "github",
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-linux-x64.tar.gz"
+          }
+        ]
+      }
+    },
+    "linux-arm64": {
+      "installer": {
+        "filename": "Tilia-v0.1.207-linux-arm64.AppImage",
+        "size": 30165512,
+        "sha256": "0c5edcbba744f783f1ea1a2227a5932a4b014ac9ee42092fc8853d8805ba939f",
+        "urls": [
+          {
+            "region": "cn",
+            "label": "gitcode",
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-linux-arm64.AppImage"
+          },
+          {
+            "region": "global",
+            "label": "github",
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-linux-arm64.AppImage"
+          }
+        ]
+      },
+      "portable": {
+        "filename": "Tilia-v0.1.207-linux-arm64.tar.gz",
+        "size": 31654845,
+        "sha256": "cbd898d7e008d2493515611011f98bdee7211f07fbf0e27e6940a44f84c4fb8a",
+        "urls": [
+          {
+            "region": "cn",
+            "label": "gitcode",
+            "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-linux-arm64.tar.gz"
+          },
+          {
+            "region": "global",
+            "label": "github",
+            "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.207/Tilia-v0.1.207-linux-arm64.tar.gz"
+          }
+        ]
+      }
     }
   },
-  "signature": "+/W4eAMKQ65dt8i4QiGT88nYEhtVYv8roDQ23yeIQcdDorCUqjmF+/bBw/GKbwwHQomVNG7N2+k3lzwD2UCoBA=="
+  "signature": "814OV5QvV9ZcIBj/MBC2hQCDBWlweSA1yatbErrPfX3HA7sNaH4p6dcSrNg29RY8hUQ1IlsUJgx0YKCWE0rTAA=="
 }
