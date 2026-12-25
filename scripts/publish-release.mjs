@@ -299,8 +299,33 @@ export function canonicalSigningPayload(manifest) {
   return [...lines, ...entries].join("\n");
 }
 
-function signManifest(manifest, privateKeyPem, publicKeyBase64) {
-  const payload = canonicalSigningPayload(manifest);
+/**
+ * 生成独立扩展包（Linux deb/rpm）规范签名串，与 Rust 客户端 updater.rs 严格一致。
+ * 使用独立域前缀 `tilia-release-extra-v1`，不改动 `tilia-release-v1` 主签名载荷以保证旧客户端 100% 兼容。
+ */
+export function canonicalExtraSigningPayload(manifest) {
+  const lines = [
+    "tilia-release-extra-v1",
+    `version=${manifest.version}`,
+  ];
+  const entries = [];
+  const extraPackages = manifest.extra_packages || {};
+  for (const platformKey of Object.keys(extraPackages).sort()) {
+    const p = extraPackages[platformKey] || {};
+    for (const kindKey of Object.keys(p).sort()) {
+      const asset = p[kindKey];
+      if (!asset) continue;
+      const urls = (asset.urls || []).map((u) => u.url).join(",");
+      entries.push(
+        `extra.${platformKey}.${kindKey}=${asset.filename}|${asset.size}|${asset.sha256}|${urls}`
+      );
+    }
+  }
+  entries.sort();
+  return [...lines, ...entries].join("\n");
+}
+
+function signPayloadWithEd25519(payload, privateKeyPem, publicKeyBase64, label) {
   const sig = crypto.sign(null, Buffer.from(payload, "utf8"), privateKeyPem);
   const spkiHeader = Buffer.from("302a300506032b6570032100", "hex");
   const rawPub = Buffer.from(publicKeyBase64, "base64");
@@ -311,9 +336,19 @@ function signManifest(manifest, privateKeyPem, publicKeyBase64) {
   });
   const ok = crypto.verify(null, Buffer.from(payload, "utf8"), pubKeyObj, sig);
   if (!ok) {
-    throw new Error("Ed25519 本地签名自检失败");
+    throw new Error(`Ed25519 本地签名自检失败 (${label})`);
   }
   return sig.toString("base64");
+}
+
+function signManifest(manifest, privateKeyPem, publicKeyBase64) {
+  const payload = canonicalSigningPayload(manifest);
+  return signPayloadWithEd25519(payload, privateKeyPem, publicKeyBase64, "manifest");
+}
+
+function signExtraPackages(manifest, privateKeyPem, publicKeyBase64) {
+  const payload = canonicalExtraSigningPayload(manifest);
+  return signPayloadWithEd25519(payload, privateKeyPem, publicKeyBase64, "extra_packages");
 }
 
 function readGitConfigKey(key) {
@@ -1011,6 +1046,21 @@ async function main() {
       ],
     };
   }
+  const extraPackagesObj = {};
+  for (const item of activeExtraAssets) {
+    if (!extraPackagesObj[item.platform]) {
+      extraPackagesObj[item.platform] = {};
+    }
+    extraPackagesObj[item.platform][item.kind] = {
+      filename: item.filename,
+      size: item.size,
+      sha256: item.sha256,
+      urls: [
+        { region: "cn", label: "gitcode", url: item.gcUrl },
+        { region: "global", label: "github", url: item.ghUrl },
+      ],
+    };
+  }
   const manifest = {
     manifest_version: 1,
     version: opts.version,
@@ -1019,6 +1069,10 @@ async function main() {
     platforms: platformsObj,
   };
   manifest.signature = signManifest(manifest, privPem, pubMeta.publicKeyBase64);
+  if (Object.keys(extraPackagesObj).length > 0) {
+    manifest.extra_packages = extraPackagesObj;
+    manifest.extra_signature = signExtraPackages(manifest, privPem, pubMeta.publicKeyBase64);
+  }
 
   const latestJsonText = JSON.stringify(manifest, null, 2) + "\n";
   const latestPath = path.join(RELEASE_ROOT, "latest.json");
