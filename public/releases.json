@@ -1,5 +1,192 @@
 [
   {
+    "version": "0.1.210",
+    "pub_date": "2026-12-26T07:21:30Z",
+    "notes": "## 新增与体验升级\n- **全新「笔尖微光」行内智能写作**：在正文任意行连续键入 `!!`（或 `！！` / `Ctrl+K`）即可轻柔唤起行内写作助手，光标化作多彩极光微光并照亮周边纸墨，正文右侧浮现克制的实色功能卡片；上下切项实时高亮受影响范围，选中后平滑形变为当前段下方的通透液态玻璃生成区，支持实时逐字流式输出与超出上限后的平滑滚动跟随；完成后可按 `Tab` 在「采纳替换 / 换一版 / 继续微调」之间快速切换，`Enter` 一键应用并支持单步撤回，同时大幅精简收拢旧有冗余入口，右侧对话新增一键插入光标处与复制\n- **全量圆角框选与正文/表格平滑移行**：正文框选、跨段划选与对比高亮四角统一圆润；新增 `Alt + Shift + ↑ / ↓` 平滑移动当前正文段落、列表项与表格行\n- **表格单元格跨格选中与行拖拽体验**：在单元格边界继续按 `Shift + ← / →` 即可自然跨格多选；行拖拽块内嵌首列单元格左缘并改为纯拖拽（表头亦仅限顶部六点块拖列，防止误触）\n- **思维导图顺手升级**：按住 `Space` 即时切换拖动手型光标并平移画布，拖动鼠标时画布底部浮现柔和引导提示；按住 `Ctrl / Cmd` 恢复正常多选节点；新建节点默认空文本，未输入内容失焦或取消后自动清理\n- **版本管理更安静清晰**：左栏版本管理面板的文件夹与未跟踪文件分组默认折叠；全面统一底栏与右键菜单图标语义\n\n## 问题修复\n- 修复连续往返使用 `Alt + Shift + ↑ / ↓` 移动行时导致相邻行内容被覆盖重复的问题\n- 修复表格框选单个单元格内容复制粘贴变成整张表格的问题\n- 修复拖动表格行/列后单元格滞留旧内容直至失焦才刷新的问题",
+    "platforms": {
+      "windows-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.210-windows-x64-setup.exe",
+          "size": 23105350,
+          "sha256": "8bf90a464e40b8f509dbf7cbb5c38f01ad58c99ee144d86981c0229285b12ba7",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-windows-x64-setup.exe"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-windows-x64-setup.exe"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.210-windows-x64-portable.zip",
+          "size": 25920003,
+          "sha256": "1092d5da99ce80f9b2ae5774e03c9732267a4cd389df0c01a1505aa817800843",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-windows-x64-portable.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-windows-x64-portable.zip"
+            }
+          ]
+        }
+      },
+      "macos-arm64": {
+        "installer": {
+          "filename": "Tilia-v0.1.210-macos-arm64.dmg",
+          "size": 25416894,
+          "sha256": "12da0b2807cc30697b73d3f385726df0a32a6b8387c28d8de124707c07e750d0",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-macos-arm64.dmg"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-macos-arm64.dmg"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.210-macos-arm64.zip",
+          "size": 25059390,
+          "sha256": "66dc963867868ae0e1530aad0eebad7ad6a58c89e2468a2f644484524200a998",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-macos-arm64.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-macos-arm64.zip"
+            }
+          ]
+        }
+      },
+      "macos-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.210-macos-x64.dmg",
+          "size": 27986800,
+          "sha256": "afe684151ea1ff5ead5e15eb222cf26f14df29ad5a018286c70c569c0653bdc8",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-macos-x64.dmg"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-macos-x64.dmg"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.210-macos-x64.zip",
+          "size": 27526785,
+          "sha256": "410d89e0f906f7917b550a41945e8e19169c556eb7d256067f11dd1883e10c49",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-macos-x64.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-macos-x64.zip"
+            }
+          ]
+        }
+      },
+      "linux-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.210-linux-x64.AppImage",
+          "size": 32033272,
+          "sha256": "404c563a1743264dd2c9903d3216acdcc37263905848afba9535bb289e256e1e",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-linux-x64.AppImage"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-linux-x64.AppImage"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.210-linux-x64.tar.gz",
+          "size": 33709466,
+          "sha256": "a447e2a870ecbee2bff454d1932f1168ba3333e1063bc17c9c05450e408529f3",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-linux-x64.tar.gz"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-linux-x64.tar.gz"
+            }
+          ]
+        }
+      },
+      "linux-arm64": {
+        "installer": {
+          "filename": "Tilia-v0.1.210-linux-arm64.AppImage",
+          "size": 30521864,
+          "sha256": "fe756831519682396706288f775034bebc59f75b65c8536b8705b7848285f10f",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-linux-arm64.AppImage"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-linux-arm64.AppImage"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.210-linux-arm64.tar.gz",
+          "size": 32040346,
+          "sha256": "aa030d420246f223bbe1fe14ec3fe18d1e352756d2d24272a0f462a397a7020c",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-linux-arm64.tar.gz"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.210/Tilia-v0.1.210-linux-arm64.tar.gz"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     "version": "0.1.209",
     "pub_date": "2026-12-25T16:09:07Z",
     "notes": "- 重构应用更新全流程，新增下载进度条平滑过渡与百分比滚轮、检查更新图标旋转与已是最新绿色打勾提示，支持随时取消下载、跳过版本、重启前未保存文稿确认、失败原地重试与重启后更新回执；\n- 优化独立图片块编辑体验，光标移入时原地保留大图并在下方展开同款轻浮影胶囊源码条，支持输入本地图片路径自动补全与超长链接单行视觉柔化；\n- 优化 Mermaid 与 Excalidraw 图表编辑体验，光标移入自动展开实时源码抽屉，移出后平滑切回预览，并修复复杂跨子图流程图连线错位、穿框与标题溢出问题；\n- 新增行内加粗、斜体、行内代码与链接等语法的平滑展开与对称收起动效，同步将文字选中背景升级为柔和圆角；\n- 修复光标移入数学公式等实时源码抽屉块时界面自动滚动偏移导致看不到光标的问题。",
