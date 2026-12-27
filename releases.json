@@ -1,5 +1,192 @@
 [
   {
+    "version": "0.1.213",
+    "pub_date": "2026-12-27T17:47:23Z",
+    "notes": "## 优化与修复\n- 修复思维导图模式下按住空格拖动时鼠标光标闪烁及未切换为拖动图标的问题\n- 移除思维导图二级标题节点左侧不必要的装饰竖条，优化卡片左右间距与层级投影\n- 移除右侧栏顶部的多余关闭按钮，居中放宽标签切换栏\n- 精简 `!!` 快捷写作界面的冗余装饰与重复快捷键提示，界面更清爽克制",
+    "platforms": {
+      "windows-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.213-windows-x64-setup.exe",
+          "size": 23428085,
+          "sha256": "257019dd7790ee60234b660f127079514b811e029f8c9f2942668b6734b58be9",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-windows-x64-setup.exe"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-windows-x64-setup.exe"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.213-windows-x64-portable.zip",
+          "size": 26280664,
+          "sha256": "ebcd7d46d42ae32082194ca96d5db44205e286847a25f92219004d7403895f85",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-windows-x64-portable.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-windows-x64-portable.zip"
+            }
+          ]
+        }
+      },
+      "macos-arm64": {
+        "installer": {
+          "filename": "Tilia-v0.1.213-macos-arm64.dmg",
+          "size": 25760334,
+          "sha256": "c9591d2b68e5cc798eeaa907b35ab08d5d43024e1b6b74dcb6bceae922b49a4a",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-macos-arm64.dmg"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-macos-arm64.dmg"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.213-macos-arm64.zip",
+          "size": 25357266,
+          "sha256": "906b6e6cd192fd98d5ede447f4d53634049437bedc54932b00b84cd4f7f6bc9c",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-macos-arm64.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-macos-arm64.zip"
+            }
+          ]
+        }
+      },
+      "macos-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.213-macos-x64.dmg",
+          "size": 28377644,
+          "sha256": "74b5a61b6418ed678fac1c998327605b9cfcedcf22923ac5fdded3c1258b8581",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-macos-x64.dmg"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-macos-x64.dmg"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.213-macos-x64.zip",
+          "size": 27852481,
+          "sha256": "bee7e4b5d206f9a831f063a4eed36b1f768c2980cb976572995fb9fc4d7cd274",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-macos-x64.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-macos-x64.zip"
+            }
+          ]
+        }
+      },
+      "linux-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.213-linux-x64.AppImage",
+          "size": 32340472,
+          "sha256": "41e96dee5fee54780e2940b8f9753279c0d6e268d58e23161900d26edc968bde",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-linux-x64.AppImage"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-linux-x64.AppImage"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.213-linux-x64.tar.gz",
+          "size": 34070019,
+          "sha256": "fb84f41c947c61f5104445d9fd7d470aec989934199c0f66107baa4cffdd7374",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-linux-x64.tar.gz"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-linux-x64.tar.gz"
+            }
+          ]
+        }
+      },
+      "linux-arm64": {
+        "installer": {
+          "filename": "Tilia-v0.1.213-linux-arm64.AppImage",
+          "size": 30861832,
+          "sha256": "80b17643f0255018102e243d7cba3aeff2676dbb965c3f659aa9c18b3c700d98",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-linux-arm64.AppImage"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-linux-arm64.AppImage"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.213-linux-arm64.tar.gz",
+          "size": 32414532,
+          "sha256": "498f48209ed30e137c4b2e107154334e676ee14ea64c4c9531166528ebb11187",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-linux-arm64.tar.gz"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.213/Tilia-v0.1.213-linux-arm64.tar.gz"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     "version": "0.1.212",
     "pub_date": "2026-12-26T19:34:33Z",
     "notes": "## v0.1.212 更新内容\n\n### 新增与优化\n- **正文三档宽度与浮动目录体验**：设置页「外观」新增「标准 / 宽屏 / 铺满」三档正文宽度；宽屏与铺满模式下左侧浮动目录自动覆盖在正文上方显示，不再将正文顶出视口。\n- **代码块默认不换行**：围栏代码块默认关闭自动折行并支持横向滚动与悬浮胶囊水平滚动条，行号列固定且严格逐行对齐；可在「外观」设置中按需切换。\n- **AI 供应商重构与 ACP 工具支持**：AI 设置全面升级为「供应商」体系，清晰区分 API 接口供应商与 ACP 工具供应商，内置 Claude Code、Codex、Antigravity 默认预设及异步连接检测，并支持自定义 ACP 供应商。\n- **思维导图双向导入与导出**：思维导图顶栏右上新增「导入 | 导出」悬浮操作岛，支持高清图片 (`.png`)、矢量图 (`.svg`) 及 XMind (`.xmind`)、FreeMind (`.mm`)、OPML (`.opml`) 导出；同时支持通过顶栏、文件树、打开文档、窗口拖拽与直接双击导入 `.xmind` / `.mm` / `.opml` 并自动以思维导图视图打开。\n- **多格式导出可读性与进度条**：右栏导出面板全新重构，新增导出分阶段进度条与取消支持，全面优化 PDF / Word / HTML / 公众号 / 图文卡片的主题视觉保真与高清 Mermaid 图表呈现（HTML 支持点击放大灯箱，PDF/Word 支持深色主题浅色打印纸面开关），公众号复制全面异步化。\n- **工作区与阅读位置记忆**：切换或重新打开工作区时自动恢复当时打开的标签页，重新打开文档时自动恢复上次关闭时的阅读位置。\n\n### 问题修复\n- **零污染用户目录备份**：将所有备份文件统一迁至 Tilia 自身数据目录并自动按容量清理，不再在用户文档目录下生成 `.bak` 文件。\n- **加固自动更新覆盖升级**：修复 Windows 点击「重启并更新」时因权限句柄受限、历史备份锁冲突或进程退出滞留导致的覆盖升级异常，补齐完整更新日志。\n- **修复滚动条持续闪动**：根治操作无序列表时偶发引发左栏与正文滚动条持续闪动的问题。",
