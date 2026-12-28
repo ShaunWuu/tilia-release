@@ -187,9 +187,153 @@ async function runWithConcurrency(items, limit, fn) {
   return results;
 }
 
-function parseArgs(argv) {
+export const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
+
+function parseSemver(raw) {
+  const cleaned = String(raw ?? "").trim().replace(/^v/i, "").split("+")[0];
+  if (!SEMVER_RE.test(cleaned)) {
+    return null;
+  }
+  const dashIdx = cleaned.indexOf("-");
+  const coreStr = dashIdx >= 0 ? cleaned.slice(0, dashIdx) : cleaned;
+  const preStr = dashIdx >= 0 ? cleaned.slice(dashIdx + 1) : "";
+  const [major, minor, patch] = coreStr.split(".").map((n) => Number.parseInt(n, 10));
+  const prerelease = preStr ? preStr.split(".") : [];
+  return { major, minor, patch, prerelease };
+}
+
+/**
+ * 标准 SemVer 2.0 比较函数：a < b 返回 -1，a === b 返回 0，a > b 返回 1。
+ * 正确处理预发布段优先级，如 0.1.214 < 0.1.215-nightly.20261228 < 0.1.215-nightly.20261229 < 0.1.215。
+ */
+export function compareSemver(a, b) {
+  const pa = parseSemver(a);
+  const pb = parseSemver(b);
+  if (!pa && !pb) return String(a ?? "").localeCompare(String(b ?? ""));
+  if (!pa) return -1;
+  if (!pb) return 1;
+
+  if (pa.major !== pb.major) return pa.major < pb.major ? -1 : 1;
+  if (pa.minor !== pb.minor) return pa.minor < pb.minor ? -1 : 1;
+  if (pa.patch !== pb.patch) return pa.patch < pb.patch ? -1 : 1;
+
+  const aHasPre = pa.prerelease.length > 0;
+  const bHasPre = pb.prerelease.length > 0;
+  if (!aHasPre && !bHasPre) return 0;
+  if (!aHasPre && bHasPre) return 1;
+  if (aHasPre && !bHasPre) return -1;
+
+  const maxLen = Math.max(pa.prerelease.length, pb.prerelease.length);
+  for (let i = 0; i < maxLen; i += 1) {
+    if (i >= pa.prerelease.length) return -1;
+    if (i >= pb.prerelease.length) return 1;
+    const idA = pa.prerelease[i];
+    const idB = pb.prerelease[i];
+    if (idA === idB) continue;
+    const numA = /^\d+$/.test(idA);
+    const numB = /^\d+$/.test(idB);
+    if (numA && numB) {
+      const biA = BigInt(idA);
+      const biB = BigInt(idB);
+      if (biA !== biB) return biA < biB ? -1 : 1;
+      continue;
+    }
+    if (numA && !numB) return -1;
+    if (!numA && numB) return 1;
+    return idA < idB ? -1 : 1;
+  }
+  return 0;
+}
+
+export function resolveChannelConfig(channel) {
+  if (channel === "nightly") {
+    return {
+      channel: "nightly",
+      isNightly: true,
+      prerelease: true,
+      manifestFilename: "nightly.json",
+      releasesFilename: "nightly-releases.json",
+      rollingTag: "nightly",
+      rollingReleaseName: "Nightly Manifest",
+      rollingReleaseBody: (tag) =>
+        [
+          "> **⚠️ Nightly 预览通道滚动清单**",
+          ">",
+          `> 最新每夜预览版清单指针（${tag}），仅供 Nightly 通道自动更新使用，与正式版（Stable）完全隔离。`,
+        ].join("\n"),
+      commitMessage: (version) => `chore(release): publish nightly v${version}`,
+    };
+  }
+  if (channel === "stable") {
+    return {
+      channel: "stable",
+      isNightly: false,
+      prerelease: false,
+      manifestFilename: "latest.json",
+      releasesFilename: "releases.json",
+      rollingTag: "latest",
+      rollingReleaseName: "Latest Manifest",
+      rollingReleaseBody: (tag) => `Latest manifest pointer (${tag})`,
+      commitMessage: (version) => `chore(release): publish v${version}`,
+    };
+  }
+  throw new Error(`非法发布通道: "${channel}"，仅支持 stable 或 nightly`);
+}
+
+export function buildReleaseTitle(channel, version) {
+  return channel === "nightly" ? `Tilia Nightly v${version}` : `Tilia v${version}`;
+}
+
+export function buildReleaseBody(channel, version, notes) {
+  if (channel !== "nightly") return notes;
+  const warning = [
+    "> **⚠️ Nightly 预览版风险提示**",
+    ">",
+    `> 当前版本 \`v${version}\` 为 Tilia Nightly 每夜预览构建，包含最新试验性功能与修复，可能存在不稳定因素或行为变更。生产环境重要文档请使用正式版（Stable）通道。`,
+  ].join("\n");
+  return `${warning}\n\n${notes}`;
+}
+
+export function formatUsage() {
+  return [
+    "用法: node scripts/publish-release.mjs --version <semver> [选项]",
+    "",
+    "选项:",
+    "  --version <semver>           必选，SemVer 2.0 版本号（如 0.1.215 或 0.1.215-nightly.20261228）",
+    "  --channel <stable|nightly>   发布通道；未指定时含预发布段 (-) 自动推导为 nightly，否则为 stable",
+    "  --dist <dir>                 安装包产物目录（默认 ../tilia/dist）",
+    "  --notes <text>               发布说明文本",
+    "  --notes-file <path>          从文件读取发布说明",
+    "  --dry-run                    只生成并本地自验签名，不上传、不推送",
+    "  --skip-push                  上传安装包并生成清单，但不提交和推送仓库/滚动清单",
+    "  --force-upload               忽略同尺寸/同摘要跳过优化，强制重传附件",
+    "  --sync-only                  不重传安装包、不重新签发，仅同步当前通道已有清单与滚动 Release",
+    "  -h, --help                   显示本帮助信息",
+    "",
+    "通道安全守卫:",
+    "  - stable  通道仅允许正式版本号 (x.y.z)，禁止发布包含 \"-\" 的预发布版本",
+    "  - nightly 通道仅允许预发布版本号 (x.y.z-...)，禁止发布不含 \"-\" 的正式版本",
+  ].join("\n");
+}
+
+function assertVersionMatchesChannel(version, channel) {
+  const isPrerelease = version.includes("-");
+  if (channel === "stable" && isPrerelease) {
+    throw new Error(
+      `通道安全守卫拦截：stable 通道禁止发布预发布版本号 "${version}"（包含 "-"），请改用 --channel nightly 或使用正式版本号 x.y.z`
+    );
+  }
+  if (channel === "nightly" && !isPrerelease) {
+    throw new Error(
+      `通道安全守卫拦截：nightly 通道禁止发布正式版本号 "${version}"（不含 "-" 预发布段），请使用 x.y.z-nightly.YYYYMMDD 格式或改用 --channel stable`
+    );
+  }
+}
+
+export function parseArgs(argv) {
   const opts = {
     version: "",
+    channel: "",
     dist: path.resolve(RELEASE_ROOT, "..", "tilia", "dist"),
     notes: "",
     notesFile: "",
@@ -197,16 +341,26 @@ function parseArgs(argv) {
     skipPush: false,
     forceUpload: false,
     syncOnly: false,
+    help: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
-    if (arg === "--version" && argv[i + 1]) {
+    if (arg === "--help" || arg === "-h") {
+      opts.help = true;
+    } else if (arg === "--version") {
+      if (i + 1 >= argv.length) throw new Error("--version 缺少参数值");
       opts.version = argv[++i].replace(/^v/i, "").trim();
-    } else if (arg === "--dist" && argv[i + 1]) {
+    } else if (arg === "--channel") {
+      if (i + 1 >= argv.length) throw new Error("--channel 缺少参数值");
+      opts.channel = argv[++i].trim().toLowerCase();
+    } else if (arg === "--dist") {
+      if (i + 1 >= argv.length) throw new Error("--dist 缺少参数值");
       opts.dist = path.resolve(argv[++i]);
-    } else if (arg === "--notes" && argv[i + 1]) {
+    } else if (arg === "--notes") {
+      if (i + 1 >= argv.length) throw new Error("--notes 缺少参数值");
       opts.notes = argv[++i];
-    } else if (arg === "--notes-file" && argv[i + 1]) {
+    } else if (arg === "--notes-file") {
+      if (i + 1 >= argv.length) throw new Error("--notes-file 缺少参数值");
       opts.notesFile = path.resolve(argv[++i]);
     } else if (arg === "--dry-run") {
       opts.dryRun = true;
@@ -220,14 +374,29 @@ function parseArgs(argv) {
       throw new Error(`未知参数: ${arg}`);
     }
   }
-  if (!/^\d+\.\d+\.\d+$/.test(opts.version)) {
-    throw new Error(`请通过 --version 指定合法的语义化版本号 (x.y.z)，当前: "${opts.version}"`);
+  if (opts.help) {
+    return opts;
   }
+  if (!SEMVER_RE.test(opts.version)) {
+    throw new Error(
+      `请通过 --version 指定合法的 SemVer 2.0 版本号 (如 0.1.215 或 0.1.215-nightly.20261228)，当前: "${opts.version}"`
+    );
+  }
+  if (!opts.channel) {
+    opts.channel = opts.version.includes("-") ? "nightly" : "stable";
+  }
+  if (opts.channel !== "stable" && opts.channel !== "nightly") {
+    throw new Error(`非法 --channel 参数: "${opts.channel}"，仅支持 stable 或 nightly`);
+  }
+  assertVersionMatchesChannel(opts.version, opts.channel);
   if (opts.notesFile) {
     opts.notes = fs.readFileSync(opts.notesFile, "utf8").trim();
   }
   if (!opts.notes) {
-    opts.notes = `Tilia v${opts.version} 常规更新与体验优化。`;
+    opts.notes =
+      opts.channel === "nightly"
+        ? `Tilia Nightly v${opts.version} 每夜预览构建（包含最新试验性功能与修复）。`
+        : `Tilia v${opts.version} 常规更新与体验优化。`;
   }
   return opts;
 }
@@ -475,14 +644,19 @@ async function curlRequest({
   }
 }
 
-async function ensureGitHubRelease(repo, token, tag, version, notes) {
+async function ensureGitHubRelease(
+  repo,
+  token,
+  tag,
+  { name, body, prerelease = false, updateIfExists = false }
+) {
   const headers = {
     Authorization: `Bearer ${token}`,
     Accept: "application/vnd.github+json",
     "User-Agent": "tilia-release-publisher",
   };
   const existing = await curlRequest({
-    url: `https://api.github.com/repos/${repo}/releases/tags/${tag}`,
+    url: `https://api.github.com/repos/${repo}/releases/tags/${encodeURIComponent(tag)}`,
     headers,
     maxTime: 30,
   });
@@ -494,20 +668,38 @@ async function ensureGitHubRelease(repo, token, tag, version, notes) {
       bodyJson: {
         tag_name: tag,
         target_commitish: "main",
-        name: `Tilia v${version}`,
-        body: notes,
+        name,
+        body,
         draft: false,
-        prerelease: false,
+        prerelease: Boolean(prerelease),
       },
       maxTime: 30,
     });
     if (!created.ok) {
-      throw new Error(`GitHub 创建 Release 失败 (${created.status}): ${redactSecrets(created.text)}`);
+      throw new Error(`GitHub 创建 Release (${tag}) 失败 (${created.status}): ${redactSecrets(created.text)}`);
     }
     return created.json;
   }
   if (!existing.ok) {
-    throw new Error(`GitHub 查询 Release 失败 (${existing.status}): ${redactSecrets(existing.text)}`);
+    throw new Error(`GitHub 查询 Release (${tag}) 失败 (${existing.status}): ${redactSecrets(existing.text)}`);
+  }
+  if (updateIfExists && existing.json?.id) {
+    const patched = await curlRequest({
+      url: `https://api.github.com/repos/${repo}/releases/${existing.json.id}`,
+      method: "PATCH",
+      headers: { ...headers, "Content-Type": "application/json" },
+      bodyJson: {
+        name,
+        body,
+        draft: false,
+        prerelease: Boolean(prerelease),
+      },
+      maxTime: 30,
+    });
+    if (!patched.ok) {
+      throw new Error(`GitHub 更新 Release (${tag}) 失败 (${patched.status}): ${redactSecrets(patched.text)}`);
+    }
+    return patched.json;
   }
   return existing.json;
 }
@@ -555,7 +747,9 @@ async function uploadGitHubAsset(repo, token, release, fileName, filePath, conte
   return up.json.browser_download_url;
 }
 
-async function ensureGitCodeRelease(repo, token, tag, name, notes, recreate = false) {
+async function ensureGitCodeRelease(repo, token, tag, name, notes, options = false) {
+  const { recreate = false, prerelease = false } =
+    typeof options === "boolean" ? { recreate: options, prerelease: false } : options || {};
   const base = `https://api.gitcode.com/api/v5/repos/${repo}`;
   const authHeaders = {
     Authorization: `Bearer ${token}`,
@@ -588,7 +782,7 @@ async function ensureGitCodeRelease(repo, token, tag, name, notes, recreate = fa
       target_commitish: "main",
       name,
       body: notes,
-      prerelease: false,
+      prerelease: Boolean(prerelease),
     },
     useProxy: false,
     maxTime: 30,
@@ -755,7 +949,7 @@ async function probeReleasesEndpoint(url, useProxy) {
   return res.json[0].version;
 }
 
-function updateReleasesHistory(releasesPath, entry) {
+export function updateReleasesHistory(releasesPath, entry) {
   let list = [];
   if (fs.existsSync(releasesPath)) {
     try {
@@ -765,23 +959,38 @@ function updateReleasesHistory(releasesPath, entry) {
       list = [];
     }
   }
-  const filtered = list.filter((item) => item.version !== entry.version);
-  filtered.unshift(entry);
-  return filtered;
+  const dedup = new Map();
+  for (const item of list) {
+    if (item && typeof item.version === "string" && !dedup.has(item.version)) {
+      dedup.set(item.version, item);
+    }
+  }
+  dedup.set(entry.version, entry);
+  const merged = Array.from(dedup.values());
+  merged.sort((a, b) => compareSemver(b.version, a.version));
+  return merged;
 }
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
+  if (opts.help) {
+    console.log(formatUsage());
+    return;
+  }
+  const channelCfg = resolveChannelConfig(opts.channel);
   const env = loadEnvFile(path.join(RELEASE_ROOT, ".env.release"));
+  const manifestPath = path.join(RELEASE_ROOT, channelCfg.manifestFilename);
+  const releasesPath = path.join(RELEASE_ROOT, channelCfg.releasesFilename);
 
   if (opts.syncOnly) {
-    // 仅同步已签发的清单：不重传安装包，不重新签发
+    // 仅同步当前通道已签发的清单：不重传安装包，不重新签发
     await syncManifests(
       env,
       `v${opts.version}`,
       null,
-      path.join(RELEASE_ROOT, "latest.json"),
-      path.join(RELEASE_ROOT, "releases.json"),
+      manifestPath,
+      releasesPath,
+      channelCfg,
       { syncOnly: true }
     );
     return;
@@ -789,6 +998,8 @@ async function main() {
   const privPem = fs.readFileSync(path.join(RELEASE_ROOT, "keys", "ed25519-private.pem"), "utf8");
   const pubMeta = JSON.parse(fs.readFileSync(path.join(RELEASE_ROOT, "public-key.json"), "utf8"));
   const tag = `v${opts.version}`;
+  const releaseTitle = buildReleaseTitle(channelCfg.channel, opts.version);
+  const releaseBody = buildReleaseBody(channelCfg.channel, opts.version, opts.notes);
 
   const specs = [
     {
@@ -908,7 +1119,7 @@ async function main() {
 
   const activeAssets = [];
   const activeExtraAssets = [];
-  console.log(`准备发布 ${tag}:`);
+  console.log(`准备发布 ${tag} [channel=${channelCfg.channel}, rolling=${channelCfg.rollingTag}, prerelease=${channelCfg.prerelease}]:`);
   for (const spec of specs) {
     const filePath = path.join(opts.dist, spec.filename);
     if (!fs.existsSync(filePath)) {
@@ -954,7 +1165,11 @@ async function main() {
 
     const githubLane = async () => {
       const t0 = Date.now();
-      const release = await ensureGitHubRelease(env.GITHUB_REPO, env.GITHUB_TOKEN, tag, opts.version, opts.notes);
+      const release = await ensureGitHubRelease(env.GITHUB_REPO, env.GITHUB_TOKEN, tag, {
+        name: releaseTitle,
+        body: releaseBody,
+        prerelease: channelCfg.prerelease,
+      });
       let done = 0;
       await runWithConcurrency(allUploadAssets, GITHUB_CONCURRENCY, async (item) => {
         const f0 = Date.now();
@@ -980,9 +1195,9 @@ async function main() {
         env.GITCODE_REPO,
         env.GITCODE_TOKEN,
         tag,
-        `Tilia ${tag}`,
-        opts.notes,
-        false
+        releaseTitle,
+        releaseBody,
+        { recreate: false, prerelease: channelCfg.prerelease }
       );
       let done = 0;
       await runWithConcurrency(allUploadAssets, GITCODE_CONCURRENCY, async (item) => {
@@ -1074,9 +1289,7 @@ async function main() {
     manifest.extra_signature = signExtraPackages(manifest, privPem, pubMeta.publicKeyBase64);
   }
 
-  const latestJsonText = JSON.stringify(manifest, null, 2) + "\n";
-  const latestPath = path.join(RELEASE_ROOT, "latest.json");
-  const releasesPath = path.join(RELEASE_ROOT, "releases.json");
+  const manifestJsonText = JSON.stringify(manifest, null, 2) + "\n";
   const publicDir = path.join(RELEASE_ROOT, "public");
   fs.mkdirSync(publicDir, { recursive: true });
 
@@ -1088,14 +1301,16 @@ async function main() {
   });
   const releasesJsonText = JSON.stringify(history, null, 2) + "\n";
 
-  fs.writeFileSync(latestPath, latestJsonText, "utf8");
+  fs.writeFileSync(manifestPath, manifestJsonText, "utf8");
   fs.writeFileSync(releasesPath, releasesJsonText, "utf8");
-  fs.writeFileSync(path.join(publicDir, "latest.json"), latestJsonText, "utf8");
-  fs.writeFileSync(path.join(publicDir, "releases.json"), releasesJsonText, "utf8");
-  console.log("==> 4/5 已生成并签发 latest.json 与 releases.json（含自验通过）");
+  fs.writeFileSync(path.join(publicDir, channelCfg.manifestFilename), manifestJsonText, "utf8");
+  fs.writeFileSync(path.join(publicDir, channelCfg.releasesFilename), releasesJsonText, "utf8");
+  console.log(
+    `==> 4/5 已生成并签发 [${channelCfg.channel}] ${channelCfg.manifestFilename} 与 ${channelCfg.releasesFilename}（含自验通过）`
+  );
 
   if (!opts.dryRun && !opts.skipPush) {
-    await syncManifests(env, tag, ghRelease, latestPath, releasesPath, { syncOnly: false });
+    await syncManifests(env, tag, ghRelease, manifestPath, releasesPath, channelCfg, { syncOnly: false });
   }
 }
 
@@ -1110,16 +1325,32 @@ async function runGitLogged(args, { env = process.env, timeoutMs = 0 } = {}) {
 
 /**
  * 同步仓库与清单附件。顺序：GitCode（国内主源，必须成功）优先，GitHub 尽力而为（失败仅告警）。
+ * stable 与 nightly 通道完全隔离：nightly 绝不触碰 latest.json、releases.json 或 latest 滚动 tag。
  */
-async function syncManifests(env, tag, ghReleaseIn, latestPath, releasesPath, { syncOnly = false } = {}) {
+async function syncManifests(
+  env,
+  tag,
+  ghReleaseIn,
+  manifestPath,
+  releasesPath,
+  channelCfg,
+  { syncOnly = false } = {}
+) {
   const syncStart = Date.now();
-  console.log("==> 5/5 同步仓库与清单附件（GitCode 优先）...");
-  const manifest = JSON.parse(fs.readFileSync(latestPath, "utf8"));
+  console.log(`==> 5/5 同步仓库与 [${channelCfg.channel}] 清单附件（GitCode 优先）...`);
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  assertVersionMatchesChannel(String(manifest.version || ""), channelCfg.channel);
   const warnings = [];
 
+  const manifestFiles = [
+    channelCfg.manifestFilename,
+    channelCfg.releasesFilename,
+    `public/${channelCfg.manifestFilename}`,
+    `public/${channelCfg.releasesFilename}`,
+  ];
   const filesToStage = syncOnly
-    ? ["latest.json", "releases.json", "public/latest.json", "public/releases.json"]
-    : ["latest.json", "releases.json", "public/latest.json", "public/releases.json", "scripts/publish-release.mjs", "README.md"];
+    ? manifestFiles
+    : [...manifestFiles, "scripts/publish-release.mjs", "README.md"];
   await runGitLogged(["-C", RELEASE_ROOT, "add", ...filesToStage], { timeoutMs: 30000 });
   const stagedRes = await runCommandAsync(
     "git",
@@ -1127,12 +1358,13 @@ async function syncManifests(env, tag, ghReleaseIn, latestPath, releasesPath, { 
     { timeoutMs: 15000 }
   );
   if (stagedRes.stdout.trim()) {
-    await runGitLogged(["-C", RELEASE_ROOT, "commit", "-m", `chore(release): publish ${tag}`], {
-      timeoutMs: 30000,
-    });
+    await runGitLogged(
+      ["-C", RELEASE_ROOT, "commit", "-m", channelCfg.commitMessage(manifest.version)],
+      { timeoutMs: 30000 }
+    );
   }
 
-  // 1) GitCode：直连推送 + 滚动 latest Release 附件（国内客户端与官网服务器的主源）
+  // 1) GitCode：直连推送 + 滚动通道 Release 附件（stable -> latest, nightly -> nightly）
   const gcStart = Date.now();
   const gcGitEnv = {
     ...process.env,
@@ -1143,39 +1375,39 @@ async function syncManifests(env, tag, ghReleaseIn, latestPath, releasesPath, { 
     env: gcGitEnv,
     timeoutMs: 180000,
   });
-  const gcLatestRel = await ensureGitCodeRelease(
+  const gcRollingRel = await ensureGitCodeRelease(
     env.GITCODE_REPO,
     env.GITCODE_TOKEN,
-    "latest",
-    "Latest Manifest",
-    `Latest manifest pointer (${tag})`,
-    true
+    channelCfg.rollingTag,
+    channelCfg.rollingReleaseName,
+    channelCfg.rollingReleaseBody(tag),
+    { recreate: true, prerelease: channelCfg.prerelease }
   );
-  const [gcLatestUrl, gcReleasesUrl] = await Promise.all([
+  const [gcManifestUrl, gcReleasesUrl] = await Promise.all([
     uploadGitCodeAsset(
       env.GITCODE_REPO,
       env.GITCODE_TOKEN,
-      "latest",
-      gcLatestRel,
-      "latest.json",
-      latestPath,
+      channelCfg.rollingTag,
+      gcRollingRel,
+      channelCfg.manifestFilename,
+      manifestPath,
       { skipIfSameSize: false }
     ),
     uploadGitCodeAsset(
       env.GITCODE_REPO,
       env.GITCODE_TOKEN,
-      "latest",
-      gcLatestRel,
-      "releases.json",
+      channelCfg.rollingTag,
+      gcRollingRel,
+      channelCfg.releasesFilename,
       releasesPath,
       { skipIfSameSize: false }
     ),
   ]);
   const [gcVer, relVer] = await Promise.all([
-    probeJsonEndpoint(gcLatestUrl, false),
+    probeJsonEndpoint(gcManifestUrl, false),
     probeReleasesEndpoint(gcReleasesUrl, false),
   ]);
-  console.log(`  [OK] 清单可达 (${gcVer}): ${gcLatestUrl}`);
+  console.log(`  [OK] 清单可达 (${gcVer}): ${gcManifestUrl}`);
   console.log(`  [OK] 历史清单可达 (最新 ${relVer}): ${gcReleasesUrl}`);
   console.log(`  [GC 同步完成] 耗时 ${formatElapsed(Date.now() - gcStart)}`);
 
@@ -1212,19 +1444,86 @@ async function syncManifests(env, tag, ghReleaseIn, latestPath, releasesPath, { 
     await runGitLogged(ghGitArgs, { env: ghGitEnv, timeoutMs: 45000 });
     const ghRelease =
       ghReleaseIn ||
-      (await ensureGitHubRelease(env.GITHUB_REPO, env.GITHUB_TOKEN, tag, manifest.version, manifest.notes));
+      (await ensureGitHubRelease(env.GITHUB_REPO, env.GITHUB_TOKEN, tag, {
+        name: buildReleaseTitle(channelCfg.channel, manifest.version),
+        body: buildReleaseBody(channelCfg.channel, manifest.version, manifest.notes),
+        prerelease: channelCfg.prerelease,
+      }));
     await Promise.all([
-      uploadGitHubAsset(env.GITHUB_REPO, env.GITHUB_TOKEN, ghRelease, "latest.json", latestPath, "application/json", false),
-      uploadGitHubAsset(env.GITHUB_REPO, env.GITHUB_TOKEN, ghRelease, "releases.json", releasesPath, "application/json", false),
+      uploadGitHubAsset(
+        env.GITHUB_REPO,
+        env.GITHUB_TOKEN,
+        ghRelease,
+        channelCfg.manifestFilename,
+        manifestPath,
+        "application/json",
+        false
+      ),
+      uploadGitHubAsset(
+        env.GITHUB_REPO,
+        env.GITHUB_TOKEN,
+        ghRelease,
+        channelCfg.releasesFilename,
+        releasesPath,
+        "application/json",
+        false
+      ),
     ]);
-    const endpoints = [
-      `https://raw.githubusercontent.com/${env.GITHUB_REPO}/main/latest.json`,
-      `https://github.com/${env.GITHUB_REPO}/releases/latest/download/latest.json`,
-    ];
-    const versions = await Promise.all(endpoints.map((url) => probeJsonEndpoint(url, true)));
-    endpoints.forEach((url, idx) => {
-      console.log(`  [OK] 清单可达 (${versions[idx]}): ${url}`);
-    });
+
+    if (channelCfg.isNightly) {
+      // Nightly 通道额外维护独立的滚动 `nightly` Release（prerelease: true），绝不影响 GitHub /releases/latest
+      const ghNightlyRollingRel = await ensureGitHubRelease(
+        env.GITHUB_REPO,
+        env.GITHUB_TOKEN,
+        channelCfg.rollingTag,
+        {
+          name: channelCfg.rollingReleaseName,
+          body: channelCfg.rollingReleaseBody(tag),
+          prerelease: true,
+          updateIfExists: true,
+        }
+      );
+      await Promise.all([
+        uploadGitHubAsset(
+          env.GITHUB_REPO,
+          env.GITHUB_TOKEN,
+          ghNightlyRollingRel,
+          channelCfg.manifestFilename,
+          manifestPath,
+          "application/json",
+          false
+        ),
+        uploadGitHubAsset(
+          env.GITHUB_REPO,
+          env.GITHUB_TOKEN,
+          ghNightlyRollingRel,
+          channelCfg.releasesFilename,
+          releasesPath,
+          "application/json",
+          false
+        ),
+      ]);
+      const rawUrl = `https://raw.githubusercontent.com/${env.GITHUB_REPO}/main/${channelCfg.manifestFilename}`;
+      const rollingManifestUrl = `https://github.com/${env.GITHUB_REPO}/releases/download/${channelCfg.rollingTag}/${channelCfg.manifestFilename}`;
+      const rollingReleasesUrl = `https://github.com/${env.GITHUB_REPO}/releases/download/${channelCfg.rollingTag}/${channelCfg.releasesFilename}`;
+      const [rawVer, rollingVer, rollingRelVer] = await Promise.all([
+        probeJsonEndpoint(rawUrl, true),
+        probeJsonEndpoint(rollingManifestUrl, true),
+        probeReleasesEndpoint(rollingReleasesUrl, true),
+      ]);
+      console.log(`  [OK] 清单可达 (${rawVer}): ${rawUrl}`);
+      console.log(`  [OK] Nightly 滚动清单可达 (${rollingVer}): ${rollingManifestUrl}`);
+      console.log(`  [OK] Nightly 历史清单可达 (最新 ${rollingRelVer}): ${rollingReleasesUrl}`);
+    } else {
+      const endpoints = [
+        `https://raw.githubusercontent.com/${env.GITHUB_REPO}/main/${channelCfg.manifestFilename}`,
+        `https://github.com/${env.GITHUB_REPO}/releases/latest/download/${channelCfg.manifestFilename}`,
+      ];
+      const versions = await Promise.all(endpoints.map((url) => probeJsonEndpoint(url, true)));
+      endpoints.forEach((url, idx) => {
+        console.log(`  [OK] 清单可达 (${versions[idx]}): ${url}`);
+      });
+    }
     console.log(`  [GH 同步完成] 耗时 ${formatElapsed(Date.now() - ghStart)}`);
   } catch (err) {
     warnings.push(`GitHub 同步未完成 (${formatElapsed(Date.now() - ghStart)}): ${redactSecrets(String(err.message || err).split("\n")[0])}`);
@@ -1233,14 +1532,18 @@ async function syncManifests(env, tag, ghReleaseIn, latestPath, releasesPath, { 
   console.log(`  [同步总计] 耗时 ${formatElapsed(Date.now() - syncStart)}`);
   if (warnings.length) {
     for (const w of warnings) console.warn(`  [WARN] ${w}`);
-    console.warn(`发布完成（含告警，GitCode 主源已就绪，可稍后用 --sync-only 补齐 GitHub）: ${tag}`);
+    console.warn(`发布完成（含告警，GitCode 主源已就绪，可稍后用 --sync-only 补齐 GitHub）: ${tag} [${channelCfg.channel}]`);
     process.exitCode = 2;
   } else {
-    console.log(`发布完成: ${tag}`);
+    console.log(`发布完成: ${tag} [${channelCfg.channel}]`);
   }
 }
 
-main().catch((err) => {
-  console.error("发布失败:", redactSecrets(err?.stack || err?.message || err));
-  process.exit(1);
-});
+const isDirectRun =
+  Boolean(process.argv[1]) && path.resolve(process.argv[1]) === path.resolve(__filename);
+if (isDirectRun) {
+  main().catch((err) => {
+    console.error("发布失败:", redactSecrets(err?.stack || err?.message || err));
+    process.exit(1);
+  });
+}
