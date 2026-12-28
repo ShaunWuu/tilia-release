@@ -1,5 +1,192 @@
 [
   {
+    "version": "0.1.215-nightly.20261228.2",
+    "pub_date": "2026-12-28T11:48:17Z",
+    "notes": "> 预览版提醒：本版本为每日构建预览版，包含最新开发与修复内容，可能存在不稳定风险，使用前请提前备份重要文稿。\n\n### 全局外部变更实时感知与同步升级\n- 全面补齐外部工具以原子替换方式修改文档时的实时感知能力，外部编辑器或脚本保存后正文、表格、公式与图表即刻自动刷新\n- 扩展文件变化监听至单文件打开、工作区外文件及多项目后台标签页，并新增窗口重新聚焦与切换标签时的后台自动校对兜底\n- 修复外部撤销或回滚至历史版本时可能被忽略的问题，同时加强大文档与锁定段落的防覆盖保护，避免未保存内容丢失\n- 全屏图表编辑与白板视图支持同步感知外部文档变化：无未保存改动时自动热刷新，存在本地编辑时安全保留并提示冲突\n- 本地图片、音视频、PDF、画布（.canvas）与多维视图（.base）均支持外部覆写后即时刷新，且外部增删改文档自动联动更新反向链接、标签树、关系图谱与多维视图数据",
+    "platforms": {
+      "windows-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.215-nightly.20261228.2-windows-x64-setup.exe",
+          "size": 24438266,
+          "sha256": "46138f5b46b3739474e89ef735884af04fcee692f056f3069366e57221219c4f",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-windows-x64-setup.exe"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-windows-x64-setup.exe"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.215-nightly.20261228.2-windows-x64-portable.zip",
+          "size": 27538775,
+          "sha256": "260bc64f821bbb7d90c1e66cc729428b710c78acaffb42226c36fa74040d50c0",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-windows-x64-portable.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-windows-x64-portable.zip"
+            }
+          ]
+        }
+      },
+      "macos-arm64": {
+        "installer": {
+          "filename": "Tilia-v0.1.215-nightly.20261228.2-macos-arm64.dmg",
+          "size": 27011962,
+          "sha256": "867f961dc90c9bc1bac5661e0d2953e432c75d969aafb2aa4ebd3522d54915ec",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-macos-arm64.dmg"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-macos-arm64.dmg"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.215-nightly.20261228.2-macos-arm64.zip",
+          "size": 26558133,
+          "sha256": "7a5d485414dee25848192c1cd6fc2cbfaabbf281fe6dfdb8c0dab3d9207f9455",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-macos-arm64.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-macos-arm64.zip"
+            }
+          ]
+        }
+      },
+      "macos-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.215-nightly.20261228.2-macos-x64.dmg",
+          "size": 29649974,
+          "sha256": "a4dbb6666b86a7ffdb44cb4ee4325be0ed59c86ea988f46153e89ae17442081a",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-macos-x64.dmg"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-macos-x64.dmg"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.215-nightly.20261228.2-macos-x64.zip",
+          "size": 29118751,
+          "sha256": "94e1fff828204ca559e5a32f58324c5dd17bd14432b3a54524a569a2a5fce7dd",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-macos-x64.zip"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-macos-x64.zip"
+            }
+          ]
+        }
+      },
+      "linux-x64": {
+        "installer": {
+          "filename": "Tilia-v0.1.215-nightly.20261228.2-linux-x64.AppImage",
+          "size": 33581560,
+          "sha256": "90b43c5406338639dedeaf4c1a9aef3f1ac35cdc1241af68b8ed87e9ffcc2a64",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-linux-x64.AppImage"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-linux-x64.AppImage"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.215-nightly.20261228.2-linux-x64.tar.gz",
+          "size": 35407100,
+          "sha256": "4b2094e8a5ad6e86ee1db654c6973a99bb970fb8424e3a20adb6a240d3c7e7df",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-linux-x64.tar.gz"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-linux-x64.tar.gz"
+            }
+          ]
+        }
+      },
+      "linux-arm64": {
+        "installer": {
+          "filename": "Tilia-v0.1.215-nightly.20261228.2-linux-arm64.AppImage",
+          "size": 32004616,
+          "sha256": "cf5d7a7dabb344f6a5935736740fe1d3d92f43b3598e511c93c8065c15a464ab",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-linux-arm64.AppImage"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-linux-arm64.AppImage"
+            }
+          ]
+        },
+        "portable": {
+          "filename": "Tilia-v0.1.215-nightly.20261228.2-linux-arm64.tar.gz",
+          "size": 33670464,
+          "sha256": "2eef47c86bdb0fe8ff70e99e4d16cdff782f93c1b69697d7f439024d0165231e",
+          "urls": [
+            {
+              "region": "cn",
+              "label": "gitcode",
+              "url": "https://gitcode.com/ShaunWu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-linux-arm64.tar.gz"
+            },
+            {
+              "region": "global",
+              "label": "github",
+              "url": "https://github.com/ShaunWuu/tilia-release/releases/download/v0.1.215-nightly.20261228.2/Tilia-v0.1.215-nightly.20261228.2-linux-arm64.tar.gz"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     "version": "0.1.215-nightly.20261228.1",
     "pub_date": "2026-12-28T10:13:45Z",
     "notes": "> 预览版提醒：本版本为每日构建预览版，包含最新开发与修复内容，可能存在不稳定风险，使用前请提前备份重要文稿。\n\n### 问题修复\n- 修复全屏模式下编辑流程图与手绘白板时保存失败及正文画面未同步更新的问题：\n  - 修复全屏画布内的快捷保存与撤销操作路由，避免误触主编辑器或导致保存失效；\n  - 修复位于引用块或列表内的流程图与手绘白板在保存后无法正确写回原位置的问题；\n  - 避免外部文档同步覆盖正在编辑的画布内容，确保修改稳定保留并实时刷新正文画面；\n  - 优化带文字图形节点的拖动命中体验，拖拽与调整排版更跟手。\n\n### 近期功能包含\n- 完整知识库闭环体验与渐进式界面呈现；\n- 文档属性卡片展示与交互增强；\n- 双通道自动更新设置（支持在稳定版与每日预览版之间按需切换）。",
